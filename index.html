@@ -52,6 +52,7 @@ header .se{margin:0 0 6px;font-weight:700}.se b{display:inline-block;background:
 .foe b{font-weight:900}.foe .r{height:14px;border-radius:7px;background:color-mix(in srgb,var(--ink) 14%,transparent);position:relative}.foe .r i{display:block;height:100%;border-radius:7px;background:var(--hot)}.foe .r::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}
 .foe .d{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}.foe .d button{font-size:14px}
 .pick{display:inline-block;color:#fff;font-weight:700;border-radius:7px;padding:1px 9px;font-size:14px;text-shadow:0 1px 2px #0009}
+.bs{border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.bs>b{font-weight:900;min-width:3.6em}.bs em{font-style:normal;font-size:13px;font-weight:700;color:var(--soft)}.bs p{margin:0;flex:1 0 100%;font-size:14px}.nt{margin:0;font-size:13px;color:var(--soft)}
 .sw{grid-column:1/-1;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--field)}
 h4{margin:18px 0 4px;font-size:18px;font-weight:900}ul{margin:4px 0;padding-left:1.3em}
 footer{font-size:14px}footer p{margin:6px 0;max-width:60em}
@@ -4530,6 +4531,8 @@ function makeSet(sp,c={}){ const u=DB.U[sp],mv=(c.moves||[]).filter(Boolean),for
  const ab0=c.ability||(u.ab[0]||["なし"])[0];
  if(form) return Object.assign(decode([form,DB.MG[form].ab,"メガストーン",nature,ev,moves,1,ab0==="いかく"?"いかく":DB.MG[form].pre,ab0]),{ab0,kari:!!u.kari});
  return Object.assign(decode([sp,ab0,item,nature,ev,moves,0,null,null]),{kari:!u.r}) }
+// 姿がちがうだけのポケモンは同じと数える（ヒートロトムとウォッシュロトム、ライチュウとアローラのライチュウなど）。ゲームの決まりで一緒に入れられない
+const famOf=n=>n.endsWith("ロトム")?"ロトム":n.replace(/\(.*$/,"");
 const stoneOf=d=>d.mega?d.stone:d.item;
 function setKey(d){ return [d.sp,stoneOf(d),d.nature,d.ev,d.moves,d.mega?d.ab0:d.ability].join() }
 // 空いた枠に入れてよい型の一覧（枠の条件 c に合うものだけ）
@@ -4589,7 +4592,7 @@ function lackOf(x,style,covers){ const n=k=>x.reduce((a,t)=>a+t[k],0),sh=(v,want
  if(style==="展開") q+=sh(n("lead"),1,1.5)+Math.max(0,n("lead")-2)*.5+sh(n("set"),3,.8)+sh(n("stop"),2,.3)+sh(n("fast"),2,.3);
  if(style==="受けループ") q+=sh(n("solid"),5,.8)+sh(x.filter(t=>t.solid&&t.wP).length,2,.6)+sh(x.filter(t=>t.solid&&t.wS).length,2,.6)+sh(n("chip"),2,.4)+n("ch")*.8+covers*.2;
  return q }
-class Table{ constructor(mons,rows,nOpp){ this.tr=mons.map(traitOf); this.rs=mons.map(d=>TN().reduce((a,y,i)=>a|(IMM[d.ability]===y||eff(y,d.types)<1?1<<i:0),0)); this.m=mons; this.x=rows; this.T=kinds().T.slice(0,nOpp); this.n=nOpp; this.memo=new Map(); this.sp=mons.map(d=>d.sp); this.it=mons.map(d=>d.mega?"":d.item); this.mg=mons.map(d=>d.mega?1:0); this.fa=mons.map(d=>fastOf(d)>=150?1:0); this.st=mons.map(d=>stopOf(d)?1:0); const nr=DB.info.auto; this.pop=mons.map(d=>{const r=DB.U[d.sp].r; return r?Math.max(0,1-(r-1)/nr):0});   // 実際によく使われているほど大きい（シミュだけだと、使われない型にかたよるため）
+class Table{ constructor(mons,rows,nOpp){ this.tr=mons.map(traitOf); this.rs=mons.map(d=>TN().reduce((a,y,i)=>a|(IMM[d.ability]===y||eff(y,d.types)<1?1<<i:0),0)); this.m=mons; this.x=rows; this.T=kinds().T.slice(0,nOpp); this.n=nOpp; this.memo=new Map(); this.sp=mons.map(d=>famOf(d.sp)); this.it=mons.map(d=>d.mega?"":d.item); this.mg=mons.map(d=>d.mega?1:0); this.fa=mons.map(d=>fastOf(d)>=150?1:0); this.st=mons.map(d=>stopOf(d)?1:0); const nr=DB.info.auto; this.pop=mons.map(d=>{const r=DB.U[d.sp].r; return r?Math.max(0,1-(r-1)/nr):0});   // 実際によく使われているほど大きい（シミュだけだと、使われない型にかたよるため）
  
   const R=ROLES; this.ro=mons.map(d=>rolesOf(d).reduce((a,r)=>a|1<<R.indexOf(r),0)) }
  trio(a,b,c){ const N=this.m.length,k=(a*N+b)*N+c; let r=this.memo.get(k); if(r) return r; if(this.memo.size>60000) this.memo.clear(); const A=this.x[a],B=this.x[b],C=this.x[c],g=new Float32Array(this.n),w=new Float32Array(this.n);
@@ -4608,7 +4611,7 @@ function search(T,dom,fixed,starts,seed){ const out=[],rng=new $Rng(seed),pick=a
   out.push([best,t]) } return out }
 // ある相手がいる時に、表で一番良い3匹
 function trioAgainst(rows,mons,kind,must=[]){ const K=kinds(),z=K.L.findIndex(k=>k[0]===kind),T=K.T.filter(t=>t.includes(z)); let best=null; for(let a=0;a<mons.length;a++) for(let b=a+1;b<mons.length;b++) for(let c=b+1;c<mons.length;c++){ if([a,b,c].filter(i=>mons[i].mega).length>1||must.some(i=>i!==a&&i!==b&&i!==c)) continue; let s=3*Math.max(rows[a][z],rows[b][z],rows[c][z])*T.length; for(const t of T) for(const j of t) if(j>=0) s+=Math.max(rows[a][j],rows[b][j],rows[c][j]); if(!best||s>best[0]) best=[s,[a,b,c]] } return best&&{ids:best[1].sort((p,q)=>rows[q][z]-rows[p][z]),v:Math.max(...best[1].map(i=>rows[i][z]))} }
-function games(team,must,ks,seed){ return ks.map(k=>{ if(_QC.size>120000) _QC.clear(); const r=one([seed*10000+k,[team],oppTeam(k),{read:.7,lead_read:.4},must||[],""])[0]; return [r.win?1:0,r.sel,r.osel,r.alive_o] }) }
+function games(team,must,ks,seed){ return ks.map(k=>{ if(_QC.size>120000) _QC.clear(); const r=one([seed*10000+k,[team],oppTeam(k),{read:.7,lead_read:.4},must||[],""])[0]; return [r.win?1:0,r.sel,r.osel,r.alive_o,k] }) }
 // ---- 裏で計算する係（Web Worker）の受け口
 let TB=null;
 function work(m){ switch(m.do){
@@ -4625,7 +4628,7 @@ const split=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n)
 async function buildParty(slots,opt,pool,tell){
  const L=LEVEL[opt.level],ban=new Set(opt.ng||[]),raw=slots.map(c=>domain(c||{},opt.style)),doms=raw.map((d,i)=>slots[i]&&slots[i].sp?d:d.filter(x=>!ban.has(x.sp)));   // 入れたくないポケモンは、名前を決めていない枠の候補から外す
  if(doms.some((d,i)=>!d.length&&raw[i].length)) throw new Error("入れたくないポケモンを外すと、条件に合うポケモンが残りません。外すポケモンか条件をへらしてください"); const e=doms.findIndex(d=>!d.length); if(e>=0) throw new Error(`${e+1}つ目の枠の条件に合う型が見つかりません。条件を1つへらしてください`);
- const sps=slots.map((c,i)=>c&&c.sp).filter(Boolean),dup=sps.find((s,i)=>sps.indexOf(s)!==i); if(dup) throw new Error(`${dup}が2匹います。同じポケモンは1匹までです`);
+ const sps=slots.map((c,i)=>c&&c.sp).filter(Boolean),dup=sps.find((s,i)=>sps.indexOf(s)!==i),fi=sps.findIndex((s,i)=>sps.findIndex(x=>famOf(x)===famOf(s))!==i); if(!dup&&fi>=0) throw new Error(`${sps.find(x=>famOf(x)===famOf(sps[fi]))}と${sps[fi]}は、姿がちがうだけの同じポケモンなので、一緒に入れられません`); if(dup) throw new Error(`${dup}が2匹います。同じポケモンは1匹までです`);
  const its=slots.map(c=>c&&c.item).filter(Boolean),di=its.find((s,i)=>its.indexOf(s)!==i); if(di) throw new Error(`${di}が2つあります。同じ持ち物は1つまでです`);
  const full=slots.every(c=>c&&c.sp),fix=opt.mega==null||full?null:opt.mega,maxMega=fix==null?DB.info.mega:fix,minMega=fix||0,ns=its.filter(x=>DB.STONE[x]).length;   // メガ枠の数：決めてあればちょうどその数
  if(ns>maxMega) throw new Error(fix==null?`メガシンカするポケモンは${DB.info.mega}匹までで組みます`:`メガ枠を${fix}匹にしていますが、メガストーンが${ns}つ入っています`);
@@ -4656,6 +4659,11 @@ async function buildParty(slots,opt,pool,tell){
  return {plans:final.map((t,i)=>report(t,g[i],{mons,rows,T,free,must})).sort((a,b)=>b.rate-a.rate),played,ctx:{mons,rows,T,free,must,pool,maxMega,minMega,style:opt.style,ban:[...ban],slots:slots.map(c=>c&&{...c})}} }
 // 構築の種類ごとに、だれがどの役か
 const STYLEROLE={サイクル:[["交代しながら動く役","pv"],["攻撃を受ける役","wall"]],対面:[["1対1に強い役","stop"]],展開:[["先に場を作る役","lead"],["能力を上げて攻める役","set"]],受けループ:[["攻撃を受け続ける役","solid"],["じわじわ削る役","chip"]]};
+// 基本選出：相手の6匹を見て選んだ3匹のうち、選ばれて勝った回数が多い順。1つ目が基本、あとは別の形（全体の5%以上・8戦以上の時だけ）
+function basicsOf(team,g){ const by={},all={},n=g.length; for(const r of g){ const k=[...r[1]].sort().join("|"),b=by[k]=by[k]||{n:0,w:0,lead:{},foe:{}}; b.n++; b.w+=r[0]; b.lead[r[1][0]]=(b.lead[r[1][0]]||0)+1; for(const o of new Set(oppTeam(r[4]).map(d=>d.name))){ all[o]=(all[o]||0)+1; b.foe[o]=(b.foe[o]||0)+1 } }
+ const pop=x=>g.filter(r=>r[1].includes(x)).length;
+ return Object.entries(by).sort((a,b)=>b[1].w-a[1].w||b[1].n-a[1].n).filter(([,b],i)=>!i||b.n>=8&&b.n>=n*.05).slice(0,3).map(([k,b])=>{ const L=k.split("|"),lead=[...L].sort((x,y)=>(b.lead[y]||0)-(b.lead[x]||0))[0],ids=[lead,...L.filter(x=>x!==lead).sort((x,y)=>pop(y)-pop(x))].map(x=>team.findIndex(d=>d.name===x));
+  return {ids,n:b.n,share:b.n/n,rate:b.w/b.n,vs:Object.entries(b.foe).filter(([o,c])=>c>=3&&all[o]>=8&&c/all[o]>=1.4*b.n/n).sort((x,y)=>y[1]/all[y[0]]*Math.sqrt(y[1])-x[1]/all[x[0]]*Math.sqrt(x[1])).slice(0,3).map(x=>x[0])} }) }
 function report(t,g,c){ const team=t.map(i=>c.mons[i]),tr=team.map(traitOf),sty=c.T.style,n=g.length,rate=rateOf(g),rows=t.map(i=>c.rows[i]),K=kinds(),s={};
  for(const r of g) for(const o of new Set(r[2])){ const z=s[o]=s[o]||[0,0]; z[0]++; z[1]+=r[0] }
  const th=Object.entries(s).filter(([,v])=>v[0]>=Math.max(10,n*.04)).map(([name,v])=>({name,n:v[0],rate:v[1]/v[0]})).sort((a,b)=>a.rate-b.rate);
@@ -4664,7 +4672,7 @@ function report(t,g,c){ const team=t.map(i=>c.mons[i]),tr=team.map(traitOf),sty=
  const cover=team.map(()=>[]); K.L.map((k,j)=>j).sort((a,b)=>K.f[b]-K.f[a]).slice(0,45).forEach(j=>{ let b=0; rows.forEach((r,i)=>{if(r[j]>rows[b][j])b=i}); const sec=Math.max(...rows.filter((_,i)=>i!==b).map(r=>r[j])); if(rows[b][j]>0) cover[b].push([K.L[j][0],rows[b][j]-Math.max(0,sec),K.f[j]]) });
  const hole=K.L.map((k,j)=>[k[0],K.f[j],Math.max(...rows.map(r=>r[j]))]).filter(x=>x[2]<=0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
  const types=Object.keys(_C),im={じめん:["ふゆう"],ほのお:["もらいび"],みず:["ちょすい","よびみず"],でんき:["ちくでん","ひらいしん"]};
- return {t,team,g,rate,pm:1.96*Math.sqrt(rate*(1-rate)/n),n,sel:team.map(d=>selRate(g,d.name)),threats:th.slice(0,3),strong:th.slice(-3).reverse(),
+ return {t,team,g,rate,basic:basicsOf(team,g),pm:1.96*Math.sqrt(rate*(1-rate)/n),n,sel:team.map(d=>selRate(g,d.name)),threats:th.slice(0,3),strong:th.slice(-3).reverse(),
   cover:cover.map(c=>c.sort((a,b)=>b[1]*Math.sqrt(b[2])-a[1]*Math.sqrt(a[2])).slice(0,3).map(x=>x[0])),hole,
   weak:types.filter(y=>!team.some(d=>(im[y]||[]).includes(d.ability)||eff(y,d.types)<1)),noRole:ROLES.filter(r=>!team.some(d=>rolesOf(d).includes(r))),roles:team.map(rolesOf),phys:tr.filter(x=>x.P).length,spec:tr.filter(x=>x.S).length,style:STYLEROLE[sty]?{name:sty,short:c.T.lack(t)>.7,who:STYLEROLE[sty].map(([l,k])=>[l,team.filter((_,i)=>tr[i][k]).map(d=>d.name)])}:null} }
 // 1匹だけ替える案：つらい相手を減らせて、全体も下がらないもの
@@ -4723,7 +4731,7 @@ const put=(k,v)=>{ let c={...(S.slots[cur]||{})}; if(/^m\d/.test(k)){ const m=[.
 $("edb").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const c=S.slots[cur]||{},u=c.sp&&DB.U[c.sp],w=(L)=>new Map(L);
  if(b.dataset.a==="ok") return $("ed").close(); if(b.dataset.a==="clear"){S.slots[cur]=null;draw();return $("ed").close()} if(b.dataset.x) return put(b.dataset.x,null);
  const k=b.dataset.k; if(!k) return; let L; const p=x=>x?`${x}%`:"";
- if(k==="sp"){ const no=new Set(S.slots.filter((x,i)=>x&&i!==cur).map(x=>x.sp)); L=Object.entries(DB.U).filter(([n])=>!no.has(n)).sort((a,b)=>(a[1].r||999)-(b[1].r||999)).map(([n,v])=>[n,v.t.join("・")]) }
+ if(k==="sp"){ const no=new Set(S.slots.filter((x,i)=>x&&x.sp&&i!==cur).map(x=>famOf(x.sp))); L=Object.entries(DB.U).filter(([n])=>!no.has(famOf(n))).sort((a,b)=>(a[1].r||999)-(b[1].r||999)).map(([n,v])=>[n,v.t.join("・")]) }
  else if(k==="type") L=Object.keys(COL).map(t=>[t]);
  else if(k==="item"){ const no=new Set(S.slots.filter((x,i)=>x&&i!==cur).map(x=>x.item)),m=w(u?u.it:[]),st=Object.values(DB.MG).filter(g=>!u||g.f===c.sp).map(g=>g.s); L=[...new Set([...m.keys(),...(u?st:[]),...DB.ITEMS,...st])].filter(x=>!no.has(x)).map(x=>[x,m.has(x)&&u.r?p(m.get(x)):X.STONE[x]||""]) }
  else if(k[0]==="m"){ const m=w(u?u.mv:[]),all=u?u.l:[...new Set(DB.RANK.flatMap(n=>DB.U[n].l))],have=c.moves||[]; L=[...new Set([...m.keys(),...all])].filter(x=>!have.includes(x)).map(x=>[x,`${M[x][0]}${M[x][2]?" "+M[x][2]:""}${m.has(x)&&u.r?`　${m.get(x)}%`:""}`]) }
@@ -4739,8 +4747,10 @@ $("lv").onclick=e=>{const b=e.target.closest("button"); if(b){S.lv=b.dataset.l;d
 // ---- 結果
 const chip=d=>`<span class="pick" style="background:${COL[d.types[0]]}">${esc(d.name)}</span>`;
 function member(d,i,p){ const why=p.cover[i]; return `<div class="m" style="${two(d.types)}"><h3>${esc(d.name)}<small>${esc(X.stoneOf(d))}</small></h3><div class="use"><i style="width:${pc(p.sel[i])}%"></i></div><p>選出 ${pc(p.sel[i])}%${p.roles[i].length?"　"+p.roles[i].join("・"):""}${d.kari?"　仮の型":""}</p><p class="mv">${d.moves.map(esc).join(" / ")}</p><p>${esc(d.nature)}　${esc(d.ability)}<br>${"HABCDS".split("").map((k,j)=>d.ev[j]?k+d.ev[j]:"").filter(Boolean).join(" ")}</p>${why.length?`<p class="why">受け持つ相手：${why.map(esc).join("、")}</p>`:""}</div>` }
+function basic(b,p,i){ return `<div class="bs"><b>${i?"別の形":"基本"}</b><em>先発</em>${chip(p.team[b.ids[0]])}<em>控え</em>${b.ids.slice(1).map(j=>chip(p.team[j])).join("")}<p>選んだ割合 ${pc(b.share)}%・その時の勝率 ${pc(b.rate)}%（${b.n}戦）${i&&b.vs.length?`<br>向いている相手：${b.vs.map(esc).join("、")}`:""}</p></div>` }
 function foe(x,p,a,b){ return `<div class="foe"><b>${esc(x.name)}</b><div class="r"><i style="width:${pc(x.rate)}%"></i></div><span>${pc(x.rate)}%</span><div class="d">${x.trio?`<span>おすすめの選出</span>${x.trio.ids.map(i=>chip(p.team[i])).join("")}<button data-sw="${a},${b}">1匹だけ替えるなら？</button>`:""}</div><div class="sw" id="sw${a}-${b}" hidden></div></div>` }
 function show(){ const r=last; $("out").hidden=false; $("plans").innerHTML=r.plans.map((p,a)=>`<section class="plan"><div class="top"><h2>${r.plans.length>1?"案"+(a+1):"診断"}</h2><span class="pct">${pc(p.rate)}%</span><small>シミュの勝率（${p.n}戦、±${pc(p.pm)}）</small></div>${p.style?`<div class="stl"><b>構築：${p.style.name}</b>${p.style.who.map(([l,n])=>n.length?`<span>${l}：${n.map(esc).join("、")}</span>`:"").join("")}${p.style.short?"<span>決めた枠の都合で、この種類の形は少しくずれています。</span>":""}</div>`:""}<div class="mem">${p.team.map((d,i)=>member(d,i,p)).join("")}</div>
+<h4>基本選出</h4>${p.basic.map((b,i)=>basic(b,p,i)).join("")}<p class="nt">相手の6匹を見て、シミュが選んで勝った回数から出しています。</p>
 <h4>つらい相手</h4>${p.threats.map((x,b)=>foe(x,p,a,b)).join("")}
 <h4>気をつける所</h4><ul><li>攻め役：物理${p.phys}匹・特殊${p.spec}匹${Math.min(p.phys,p.spec)<2&&Math.abs(p.phys-p.spec)>2?`（${p.phys>p.spec?"物理":"特殊"}にかたよっています）`:""}</li>${p.hole.length?`<li>1対1で勝てる味方がいない相手：${p.hole.map(esc).join("、")}</li>`:""}<li>半減以下で受けられないタイプ：${p.weak.join("、")||"なし"}</li>${p.noRole.length?`<li>いない役割：${p.noRole.join("、")}</li>`:""}<li>逆に勝ちやすい相手：${p.strong.map(x=>`${esc(x.name)}（${pc(x.rate)}%）`).join("、")}</li></ul>
 <div class="bar" style="margin-top:14px"><button data-use="${a}">この6匹を枠に入れる</button><button data-cp="${a}">文字でコピー</button></div></section>`).join("") }
