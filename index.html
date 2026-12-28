@@ -5012,7 +5012,7 @@ async function tuneFor(plan,ctx,tell){ const {pool}=ctx,S=ctx.slots||[],team=pla
  if(!pick.length) return {list:[],from:plan.rate,to:plan.rate,n:0};
  // 1回目：少しずつ試して、良さそうな4つにしぼる
  const k1=$range(0,120); let d=0; const b1=await play(team,k1,3); const g1=await Promise.all(pick.map(x=>play(sub([x]),k1,3).then(r=>{tell(.25+.25*++d/pick.length,"良さそうな調整を試しています");return r}))); pick.forEach((x,i)=>x.s1=cmp(g1[i],b1).m);
- const top=pick.filter(x=>x.s1>=0).sort((a,b)=>b.s1-a.s1||b.p-a.p).slice(0,4); if(!top.length) return {list:[],from:plan.rate,to:plan.rate,n:0};
+ const top=pick.sort((a,b)=>b.s1-a.s1||b.p-a.p).slice(0,4);   // 1回目は試合が少なく、たまたま低く出ることがあるので、0より下でも上位4つは必ず測り直す
  // 2回目：しぼるのに使っていない相手で測り直す（たまたま良かったものを出さないように）
  const big=async(tm,seed)=>[...await play(tm,$range(0,400),seed),...await play(tm,$range(0,400),seed+1)]; const b2=await big(team,21); d=0; tell(.55,"新しい相手で測り直しています"); await Promise.all(top.map(x=>big(sub([x]),21).then(r=>{x.r=cmp(r,b2);x.rate=rateOf(r);tell(.55+.4*++d/top.length,"新しい相手で測り直しています")})));
  // はっきり良くなったもの(clear)と、勝率は同じくらいでも、できることが増えるものを出す
