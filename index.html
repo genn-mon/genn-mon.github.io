@@ -4514,13 +4514,16 @@ function makeSet(sp,c={}){ const u=DB.U[sp],mv=(c.moves||[]).filter(Boolean),for
   if(m==="トリック"&&!CH.includes(item)) continue; moves.push(m) }
  if(moves.length<4&&moves.filter(m=>M[m][2]>0).length<3&&!["メタモン"].includes(sp)){ const L=u.l.filter(m=>!moves.includes(m)&&M[m][1]===(k==="S"?"S":"P")&&M[m][2]>=60&&!["charge","recharge","selfko","first","sucker","rampage","wind","fut","upper","focusp","lastres","belch","needter","snore","spit","fling","beat"].some(x=>x in M[m][6])).sort((x,y)=>M[y][2]*(M[y][3]||1)*(u.t.includes(M[y][0])?1.5:1)-M[x][2]*(M[x][3]||1)*(u.t.includes(M[x][0])?1.5:1)); for(const m of L){ if(moves.length>=4) break; if(moves.every(x=>M[x][2]===0||M[x][0]!==M[m][0])) moves.push(m) } }
  if(!moves.length) moves.push(...u.mv.slice(0,4).map(x=>x[0]));   // メタモンなど、しぼると何も残らない時
+ if(mv.length<4&&!moves.some(m=>M[m][1]!=="X"||m==="へんしん")){   // 補助技だけになった時（ドヒドイデなど）は、使用率の一番高い攻撃技を1つ入れる
+  const a=u.mv.map(x=>x[0]).find(m=>M[m][2]>0&&!moves.includes(m))||u.l.filter(m=>M[m][2]>0).sort((x,y)=>M[y][2]*(u.t.includes(M[y][0])?1.5:1)-M[x][2]*(u.t.includes(M[x][0])?1.5:1))[0];
+  if(a){ if(moves.length>=4) moves.pop(); moves.push(a); const dn=cat(a)==="S"?"C":"A"; if(!c.nature&&cat(a)!=="X"&&(NATURE[nature]||[])[1]===dn) nature=u.nat.map(x=>x[0]).find(n=>(NATURE[n]||[])[1]!==dn)||nature } }
  const ab0=c.ability||(u.ab[0]||["なし"])[0];
  if(form) return Object.assign(decode([form,DB.MG[form].ab,"メガストーン",nature,ev,moves,1,ab0==="いかく"?"いかく":DB.MG[form].pre,ab0]),{ab0,kari:!!u.kari});
  return Object.assign(decode([sp,ab0,item,nature,ev,moves,0,null,null]),{kari:!u.r}) }
 const stoneOf=d=>d.mega?d.stone:d.item;
 function setKey(d){ return [d.sp,stoneOf(d),d.nature,d.ev,d.moves,d.mega?d.ab0:d.ability].join() }
 // 空いた枠に入れてよい型の一覧（枠の条件 c に合うものだけ）
-function domain(c){ const out={},add=d=>{ if(d&&d.moves.length&&d.moves.some(m=>M[m][1]!=="X"||m==="へんしん")) out[setKey(d)]=d };
+function domain(c){ const out={},add=d=>{ if(d&&d.moves.length&&((c.moves||[]).filter(Boolean).length>=4||d.moves.some(m=>M[m][1]!=="X"||m==="へんしん"))) out[setKey(d)]=d };
  const has=c.moves&&c.moves.some(Boolean),one=sp=>{ const u=DB.U[sp];
   if(c.item){ add(makeSet(sp,c)); return }
   let its=u.it.filter(x=>x[1]>=(c.sp?5:10)).map(x=>x[0]),st=its.filter(x=>DB.STONE[x]&&(c.sp||u.it.find(y=>y[0]===x)[1]>=20)),no=its.filter(x=>!DB.STONE[x]).slice(0,c.sp?4:3);
