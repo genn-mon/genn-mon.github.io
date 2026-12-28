@@ -3415,7 +3415,7 @@ class Battle{
     m.hp=Math.max(0,(m.hp-Math.floor(m.max/4)));
    }
    if($b(m.trap)){
-    m.hp=($b(mg)?m.hp:Math.max(0,(m.hp-Math.floor(m.max/8))));
+    m.hp=($b(mg)?m.hp:Math.max(0,(m.hp-Math.floor(m.max/((s.a((1-i)).item==="しめつけバンド")?6:8)))));
     m.trap=(m.trap-1);
    }
    if($b(m.yawn)){
@@ -4856,7 +4856,7 @@ function slotView(c,i){ if(!c) return `<button class="slot no" data-i="${i}"><b>
  return `<button class="slot${t?"":" no"}" data-i="${i}" style="${t?two(t):""}"><b>${esc(n)}</b><span>${L.length?L.slice(0,4).map(esc).join("<br>"):"型はおまかせ"}</span><em class="g" style="font-style:normal">${esc(c.sp?glyph(n):"？")}</em>${c.must&&c.sp?"<i>毎回選出</i>":""}</button>` }
 const STD={"":"種類は決めずに、勝てる組み合わせを探します。",サイクル:"交代しながら有利な相手に当てていく構築です。",対面:"交代は少なめに、1対1で勝てるポケモンを並べる構築です。",展開:"先に場を整えてから、能力を上げたエースで攻める構築です。",受けループ:"回復できる受けポケモンで守りながら、少しずつ削る構築です。"};
 const LVD={fast:"約1,000試合で選びます。すぐに見たい時に。",normal:"約3,000試合で選びます。迷ったらこれがおすすめです。",deep:"約7,000試合で選びます。時間はかかりますが、多くの案をくらべるので、数字のぶれも小さくなります。"};
-function draw(){ $("lvd").textContent=LVD[S.lv]||""; if(!(S.st in STD)) S.st=""; document.querySelectorAll("#st button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.st)); $("std").textContent=S.slots.every(c=>c&&c.sp)?"6匹とも決まっているので、構築の種類は使いません。":STD[S.st]; S.ng=S.ng.filter(n=>!S.slots.some(c=>c&&c.sp===n)); $("ng").innerHTML=`<b>入れたくないポケモン</b>${S.ng.map(n=>`<button class="c" data-n="${esc(n)}" aria-label="${esc(n)}を外すのをやめる">${esc(n)}</button>`).join("")}<button data-add="1">＋ 選ぶ</button>`; $("team").innerHTML=S.slots.map(slotView).join(""); document.querySelectorAll("#lv button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lv)); document.querySelectorAll("#mg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===String(S.mega??""))); $("go").textContent=S.slots.every(c=>c&&c.sp)?"この6匹を診断する":"パーティを作る"; save() }
+function draw(){ $("lvd").textContent=S.slots.every(c=>c&&c.sp)?`約${LEVEL[S.lv].n3}試合で診断します。${{fast:"すぐに見たい時に。",normal:"迷ったらこれがおすすめです。",deep:"時間はかかりますが、数字のぶれが小さくなります。"}[S.lv]}`:LVD[S.lv]||""; if(!(S.st in STD)) S.st=""; document.querySelectorAll("#st button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.st)); $("std").textContent=S.slots.every(c=>c&&c.sp)?"6匹とも決まっているので、構築の種類は使いません。":STD[S.st]; S.ng=S.ng.filter(n=>!S.slots.some(c=>c&&c.sp===n)); $("ng").innerHTML=`<b>入れたくないポケモン</b>${S.ng.map(n=>`<button class="c" data-n="${esc(n)}" aria-label="${esc(n)}を外すのをやめる">${esc(n)}</button>`).join("")}<button data-add="1">＋ 選ぶ</button>`; $("team").innerHTML=S.slots.map(slotView).join(""); document.querySelectorAll("#lv button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lv)); document.querySelectorAll("#mg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===String(S.mega??""))); $("go").textContent=S.slots.every(c=>c&&c.sp)?"この6匹を診断する":"パーティを作る"; save() }
 // ---- 一覧から選ぶ
 const kata=s=>s.normalize("NFKC").replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).toUpperCase();let pkL=[],pkF=null;
 function pick(L,f){ pkL=L;pkF=f;$("q").value="";list();$("pk").showModal();$("q").focus() }
