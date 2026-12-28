@@ -148,7 +148,7 @@ function decode(e){ const [name,ability,item,nature,ev,moves,mega,pre,bab]=e,s=m
 function megaOf(sp,st){ const m=DB.STONE[st]; if(!m||!sp||DB.MG[m].f===sp) return m; return Object.keys(DB.MG).find(k=>DB.MG[k].s===st&&DB.MG[k].f===sp)||m }
 function boot(data){ DB=data; M=MOVES=data.MOVES; PP=data.PP; _C=data.C; NATURE=data.NATURE; TYPE_BOOST_ITEM=data.TBI; W=data.W; CONF=data.CONF; RANK=data.RANK; for(const n in data.U) SP[n]=1; for(const m in data.MG) data.STONE=Object.assign(data.STONE||{},{[data.MG[m].s]:m}) }
 
-let CHOICE,MEGA_IN_BATTLE,MEGA_BOND_HP,RECKLESS,MOLD_IGNORED,STAT_KEYS,SPIKES,ANNOUNCE,INFIL,PALAFIN_HERO,AEGIS,PUNCH,PULSE,SLICE,CURE,RESIST_BERRY,BULLET,WIDE,WEATHER_ROCK,NOAB,ALLTYPE,FLING,PINCH,_QC,W0,W_DESC,TR_W,BOOST_W,YAWN_W,BOOST_ITEMS,LEAD_MOVES;
+let CHOICE,MEGA_IN_BATTLE,MEGA_BOND_HP,RECKLESS,MOLD_IGNORED,STAT_KEYS,SPIKES,ANNOUNCE,INFIL,PALAFIN_HERO,AEGIS,PUNCH,PULSE,SLICE,CURE,RESIST_BERRY,BULLET,WIDE,WEATHER_ROCK,NOAB,ALLTYPE,FLING,PINCH,_QC,W0,W_DESC,TR_W,BOOST_W,YAWN_W,CURSE_W,BOOST_ITEMS,LEAD_MOVES;
 CHOICE=["こだわりスカーフ","こだわりハチマキ","こだわりメガネ"];
 MEGA_IN_BATTLE=true;
 MEGA_BOND_HP=0.5;
@@ -2180,8 +2180,8 @@ class Battle{
   }
   if($in("curse",fx)){
    if($in("ゴースト",me.types)){
-    me.hp=Math.max(0,(me.hp-Math.floor(me.max/2)));
-    if((op.alive() && !$b(op.prot))){
+    if((op.alive() && !$b(op.cursed))){
+     me.hp=Math.max(0,(me.hp-Math.floor(me.max/2)));
      op.cursed=true;
     }
    }else{
@@ -3750,6 +3750,13 @@ function setup_moves(m){let out,x,fx;
  }
  return out;
 }
+CURSE_W=0.3;
+function curse_move(x,y){
+ if((!$in("のろい",x.moves) || !$in("ゴースト",x.types) || $b(x.taunt) || $b(x.lock) || $b(x.encore) || (x.item==="とつげきチョッキ") || $b(y.cursed) || (y.ab==="マジックガード") || (x.hp<=(Math.floor(x.max/2)+1)))){
+  return [];
+ }
+ return ["のろい"];
+}
 function status_threat(b,x,y){let mv,st;
  if(($b(x.taunt) || (x.item==="とつげきチョッキ") || $b(y.status) || (y.ab==="おうごんのからだ") || (y.sub>0))){
   return null;
@@ -3784,12 +3791,13 @@ function wp_turns(b,me,op,ta,to,hp,d,first){let mv,k,c,left;
  left=(hp-(k*d));
  return ((left<=0)?ta:Math.min(ta,(k+Math.ceil((left/((d*bm(Math.min(6,(me.boost[c]+2))))/bm(me.boost[c])))))));
 }
-function outcome(b,a,o,sa=null,so=null){let olda,oldo,da0,pa0,do0,po0,ahp,ohp,v,da,pa,do_,po,sx,sy,hold_a,hold_o,sa_,so_,first,ta,to,t0,taken,$t36,$t37;
+function outcome(b,a,o,sa=null,so=null){let olda,oldo,ca,co,da0,pa0,do0,po0,ahp,ohp,v,da,pa,do_,po,sx,sy,hold_a,hold_o,sa_,so_,first,ta,to,t0,taken,$t36,$t37;
  [olda,oldo]=[$dict(a.boost),$dict(o.boost)];
- if($b(sa)){
+ [ca,co]=[(sa==="のろい"),(so==="のろい")];
+ if(($b(sa) && !$b(ca))){
   b.boost(a,M[sa][6]["self"]);
  }
- if($b(so)){
+ if(($b(so) && !$b(co))){
   b.boost(o,M[so][6]["self"]);
  }
  [da0,pa0]=dmg_rate(b,a,o);
@@ -3800,6 +3808,12 @@ function outcome(b,a,o,sa=null,so=null){let olda,oldo,da0,pa0,do0,po0,ahp,ohp,v,
  }
  if(($b(so) && !$b(sa))){
   ohp=(ohp-da0);
+ }
+ if($b(ca)){
+  ahp=(ahp-Math.floor(a.max/2));
+ }
+ if($b(co)){
+  ohp=(ohp-Math.floor(o.max/2));
  }
  if((ahp<=0)){
   v=(-Math.max(0.05,(ohp/o.max)));
@@ -3837,8 +3851,14 @@ function outcome(b,a,o,sa=null,so=null){let olda,oldo,da0,pa0,do0,po0,ahp,ohp,v,
    }
    da=$add(da,passive(b,o));
    do_=$add(do_,passive(b,a));
-   hold_a=($b($t36=heal_move(a))?(!$b(a.healblock)&&(!$b(a.taunt)&&((0<do_)&&(do_<(a.max*0.4))))):$t36);
-   hold_o=($b($t37=heal_move(o))?(!$b(o.healblock)&&(!$b(o.taunt)&&((0<da)&&(da<(o.max*0.4))))):$t37);
+   if($b(ca)){
+    da=(da+(o.max/4));
+   }
+   if($b(co)){
+    do_=(do_+(a.max/4));
+   }
+   hold_a=($b($t36=heal_move(a))?(!$b(a.healblock)&&(!$b(a.taunt)&&((0<do_)&&(do_<(a.max*(($b(co) || $b(a.cursed))?0.25:0.4)))))):$t36);
+   hold_o=($b($t37=heal_move(o))?(!$b(o.healblock)&&(!$b(o.taunt)&&((0<da)&&(da<(o.max*(($b(ca) || $b(o.cursed))?0.25:0.4)))))):$t37);
    if($b(hold_a)){
     da=(da*0.5);
    }
@@ -3923,8 +3943,8 @@ function qv(b,a,o){let k,r,sa_l,so_l;
  if((r!=null)){
   return r;
  }
- sa_l=$add([null],setup_moves(a).slice(0,1));
- so_l=$add([null],setup_moves(o).slice(0,1));
+ sa_l=$add($add([null],setup_moves(a).slice(0,1)),curse_move(a,o));
+ so_l=$add($add([null],setup_moves(o).slice(0,1)),curse_move(o,a));
  r=$max((()=>{const $r=[];for(const sa of $i(sa_l)){$r.push($min((()=>{const $r=[];for(const so of $i(so_l)){$r.push(outcome(b,a,o,sa,so));}return $r})(),null));}return $r})(),null);
  if((_QC.size>300000)){
   _QC.clear();
@@ -4177,6 +4197,12 @@ function evaluate(b,i){let my,op,w,hb,v,ma,oa,m,side,sgn,mons,act,m_,sg,side_i,s
   v=(v+((w["tr"]*b.f.tr)*(slow_n(my,op)-slow_n(op,my))));
  }
  v=(v+(w["boost"]*((()=>{let $r=0;for(const x of Object.values(ma.boost)){if(!(x>0))continue;$r+=x;}return $r})()-(()=>{let $r=0;for(const x of Object.values(oa.boost)){if(!(x>0))continue;$r+=x;}return $r})())));
+ if($b(oa.cursed)){
+  v=$add(v,CURSE_W);
+ }
+ if($b(ma.cursed)){
+  v=(v-CURSE_W);
+ }
  if($b(can_yawn(b,oa,ma))){
   v=(v-w["yawn"]);
  }
@@ -4711,10 +4737,13 @@ function makeSet(sp,c={}){ const u=DB.U[sp],mv=(c.moves||[]).filter(Boolean),for
  const n0=NATURE[c.nature]||[null,null]; if(!want&&!c.ev){ if(n0[1]==="A"||n0[0]==="C") want="S"; if(n0[1]==="C"||n0[0]==="A") want="P" }
  const kind=e=>e[1]===e[3]?(b[1]>=b[3]?"P":"S"):e[1]>e[3]?"P":"S",evs=u.ev.map(x=>x[0]);
  let ev=c.ev||evs.find(e=>(!want||want==="B"||kind(e)===want)&&(c.item!=="こだわりスカーフ"||e[5]>=20)&&(!["こだわりハチマキ","こだわりメガネ"].includes(c.item)||Math.max(e[1],e[3])>=20))||(want==="S"?[2,0,0,32,0,32]:want==="P"?[2,32,0,0,0,32]:evs[0])||[2,32,0,0,0,32];
+ // 決めた技が、攻撃1つ以下と変化技3つ以上（能力を上げる技なし）なら、攻めに32振っても生きない。使用率に耐久の振り方があればそれ、無ければHPと、素早さか守りに振る（2026-12-29 利用者の のろい・みがわり・いたみわけ のミミッキュ）
+ const tank=!c.ev&&mv.length>=3&&mv.filter(m=>M[m][1]==="X").length>=3&&!CH.includes(c.item)&&!mv.some(m=>{ const z=M[m][1]==="X"&&M[m][6].self; return z&&(z.A>0||z.C>0) }); if(tank) ev=evs.find(e=>Math.max(e[1],e[3])<12)||(b[5]>=90?[32,0,2,0,0,32]:b[2]>=b[4]?[32,0,32,0,2,0]:[32,0,2,0,32,0]);
  const k=want==="B"?"B":ev[1]===ev[3]?(want||kind(ev)):kind(ev),bad=k==="P"?"A":k==="S"?"C":"";
  const okn=u.nat.map(x=>x[0]).filter(n=>{const d=(NATURE[n]||[])[1],up=(NATURE[n]||[])[0]; return k==="B"?d!=="A"&&d!=="C":d!==bad&&up!==(k==="P"?"C":"A")});
  const hit=k==="S"?3:1,push=ev[hit]>=28&&(ev[5]>=20||CH.includes(c.item)),okp=push?okn.filter(n=>["S",k==="S"?"C":"A"].includes(NATURE[n][0])):okn;   // 攻めの振り方なのに守りの性格、にならないように
- let nature=c.nature||okp[0]||{P:ev[5]>=20?"ようき":"いじっぱり",S:ev[5]>=20?"おくびょう":"ひかえめ",B:"むじゃき"}[k];
+ const tn=tank&&(k==="S"?{5:"おくびょう",2:"ずぶとい",4:"おだやか"}:{5:"ようき",2:"わんぱく",4:"しんちょう"})[[5,2,4].reduce((x,y)=>ev[y]>ev[x]?y:x)];
+ let nature=c.nature||tn||okp[0]||{P:ev[5]>=20?"ようき":"いじっぱり",S:ev[5]>=20?"おくびょう":"ひかえめ",B:"むじゃき"}[k];
  const used=c.avoid||[]; let item=c.item||(u.it.map(x=>x[0]).find(x=>!DB.STONE[x]&&!used.includes(x)&&(x!=="こだわりハチマキ"||k==="P")&&(x!=="こだわりメガネ"||k==="S")&&!(NOSTAT.includes(x)&&mv.some(m=>M[m][1]==="X"&&!(m==="トリック"&&x!=="とつげきチョッキ")))))||["オボンのみ","いのちのたま","きあいのタスキ","たべのこし"].find(x=>DB.ITEMS.includes(x)&&!used.includes(x))||"なし";
  const moves=[...mv];
  const abN=c.ability||(!form&&mv.includes("ねこだまし")&&u.ab.map(x=>x[0]).find(x=>x!=="サイコメイカー"))||(u.ab[0]||["なし"])[0],spare=[],same=m=>M[m][2]>0&&M[m][5]<=0&&!PIVOT.includes(m)&&moves.some(x=>M[x][0]===M[m][0]&&M[x][1]===M[m][1]&&M[x][2]>0&&M[x][5]<=0&&!PIVOT.includes(x));
