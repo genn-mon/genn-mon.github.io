@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>シミュ入りパーティ構築 シーズンM-9｜ポケモンチャンピオンズ シングル</title>
+<title>パーティ構築シミュレーター シーズンM-9｜ポケモンチャンピオンズ シングル</title>
 <meta name="claude:search" content="ポケモンチャンピオンズのシングル用パーティ構築ツール。6つの枠のうち決めたい所だけ入れると、残りをシミュレーションで補って3つの案を出す。タイプの色の大きなカードと、つらい相手・1匹だけ替える案・選出を見せる。パーティビルダー、構築診断。">
 <meta name="description" content="決めたいポケモンや型だけ入れると、残りをシミュが何千回も戦わせて選ぶ、ポケモンチャンピオンズ シングル用のパーティ構築ツール。無料・登録なし。">
-<meta property="og:title" content="シミュ入りパーティ構築 シーズンM-9">
+<meta property="og:title" content="パーティ構築シミュレーター シーズンM-9">
 <meta property="og:description" content="決めた枠はそのまま、空いた枠はシミュが選びます。無料・登録なし。">
 <meta property="og:type" content="website"><meta property="og:url" content="https://genn-mon.github.io/"><meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
@@ -58,7 +58,7 @@ dialog{border:3px solid var(--line);border-radius:16px;background:var(--pane);co
 @media(max-width:760px){.team,.mem{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{height:158px;padding:10px 11px}.slot .g{font-size:110px}.slot b{font-size:17px}.slot span{font-size:13px}}
 @media(max-width:520px){.yt em{grid-column:1/-1;text-align:center}#mg{width:100%}#mg button{flex:1;padding:6px 4px}.mem{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header class="w"><p class="se"><b>シーズン M-9</b>レギュ M-D・シングル</p><h1>シミュ入りパーティ構築</h1><p>決めたい枠だけ入れてください。空いた所は、シミュが何千回も戦わせて選びます。</p>
+<header class="w"><p class="se"><b>シーズン M-9</b>レギュ M-D・シングル</p><h1>パーティ構築シミュレーター</h1><p>決めたい枠だけ入れてください。空いた所は、シミュが何千回も戦わせて選びます。</p>
 <div class="team" id="team"></div>
 <div class="bar"><div class="seg" id="lv" role="group" aria-label="くわしさ"><button data-l="fast">はやい</button><button data-l="normal">ふつう</button><button data-l="deep">じっくり</button></div><div class="seg" id="mg" role="group" aria-label="メガ枠の数"><span>メガ枠</span><button data-g="">おまかせ</button><button data-g="0">0匹</button><button data-g="1">1匹</button><button data-g="2">2匹</button></div><button id="clr">全部空にする</button><button class="go" id="go">パーティを作る</button></div>
 <div id="prog" hidden><span id="pt" role="status"></span><div><i id="pb"></i></div></div><p class="err" id="err" role="alert"></p></header>
