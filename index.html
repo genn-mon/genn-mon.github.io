@@ -71,7 +71,7 @@ dialog{border:3px solid var(--line);border-radius:16px;background:var(--pane);co
 <aside class="ad w" aria-label="広告"><small>広告</small><div><a href="https://px.a8.net/svt/ejp?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" rel="nofollow">
 <img border="0" width="300" height="250" alt="" src="https://www26.a8.net/svt/bgt?aid=261228879691&wid=001&eno=01&mid=s00000027222001004000&mc=1"></a>
 <img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" alt=""></div></aside>
-<footer class="w"><p id="inf"></p><p>勝率はシミュの中での目安です。シミュは1手先までしか読まないので、実際の勝率とはちがいます。全部の組み合わせは試せないので「一番強いパーティ」ではなく「シミュのおすすめ」です。</p><p>役割の「崩し」は、よく見る受けポケモン20匹のうち7割以上を2発で倒せる型か、ちょうはつ・トリックなどで受けを止められる型に付きます。</p><p>計算は全部この画面の中でしていて、入れた内容はどこにも送りません。</p><p>このページには広告があります。広告の会社が、Cookieなどを使って広告を出すことがあります。</p><p>個人が作った非公式のツールです。任天堂・株式会社ポケモンなどの公式とは関係ありません。</p><p>運営：<a href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener">ゲンミングch</a></p></footer>
+<footer class="w"><p id="inf"></p><p>勝率はシミュの中での目安です。シミュは1手先までしか読まないので、実際の勝率とはちがいます。全部の組み合わせは試せないので「一番強いパーティ」ではなく「シミュのおすすめ」です。</p><p>役割の「崩し」は、よく見る受けポケモン20匹のうち7割以上を2発で倒せる型か、ちょうはつ・トリックなどで受けを止められる型に付きます。</p><p>計算は全部この画面の中でしていて、入れた内容はどこにも送りません。</p><p>このページには広告があります。広告の会社が、Cookieなどを使って広告を出すことがあります。</p><p>アクセス数を知るために、Cloudflare Web Analytics を使っています。</p><p>個人が作った非公式のツールです。任天堂・株式会社ポケモンなどの公式とは関係ありません。</p><p>運営：<a href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener">ゲンミングch</a></p></footer>
 <dialog id="ed" aria-labelledby="edh"><h2 id="edh" style="font-size:22px"></h2><div id="edb"></div></dialog>
 <dialog id="pk" aria-label="選ぶ"><input id="q" placeholder="名前でさがす（ひらがなでもOK）" autocomplete="off"><div id="ls"></div></dialog>
 <script id="core">// Python の書き方を JavaScript で同じ動きにする小さな部品
@@ -4708,4 +4708,5 @@ $("plans").onclick=async e=>{ const b=e.target.closest("button"); if(!b) return;
 $("go").onclick=async()=>{ if(busy) return; busy=true; $("err").textContent=""; $("go").disabled=true; $("prog").hidden=false; $("out").hidden=true; try{ start(); last=await X.buildParty(S.slots,{level:S.lv,mega:S.mega},pool,(m,f,n)=>{$("pt").textContent=m+(n?`（${n.toLocaleString()}試合）`:"");$("pb").style.width=pc(f)+"%"}); show(); $("out").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}) }catch(e){ $("err").textContent=e.message } $("prog").hidden=true; $("go").disabled=false; busy=false };
 const I=DB.info,dt=I.date.replace(/(\d{4})(\d\d)(\d\d)/,(_,y,m,d)=>`${y}年${+m}月${+d}日`); $("inf").textContent=`シーズン ${I.season}・レギュレーション ${I.reg}（シングル）。型の一覧は ${dt}までの使用率 ${I.n}匹から自動で作成。何も決めていない枠は、上位${I.auto}匹から選びます。`; $("inf").insertAdjacentHTML("beforeend",`<br>Battle data provided by <a href="https://championsbattledata.com/" target="_blank" rel="noopener">Pokémon Champions Battle Data</a>。使えるポケモンと覚える技は Pokémon Showdown（MIT License）、日本語名は PokeAPI。`);
 draw();
-</script></body></html>
+</script><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "57a6279311bc484f901796466716008c"}'></script>
+</body></html>
