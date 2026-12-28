@@ -30,6 +30,7 @@ header .se{margin:0 0 6px;font-weight:700}.se b{display:inline-block;background:
 .ad{padding-block:28px;text-align:center}.ad small{display:block;font-size:12px;color:var(--soft)}.ad div{max-width:100%;overflow:hidden;min-height:100px}.ad .ph{display:grid;place-items:center;align-content:center;max-width:728px;margin:auto;border:2px dashed var(--line);border-radius:10px;font-size:14px}
 .ad.t{padding-block:10px 0}.ad.t div{min-height:50px}
 .yt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:18px 20px;border:3px solid var(--line);border-radius:14px;background:var(--pane);color:var(--ink);text-decoration:none}.yt .g{font-size:24px;display:block}.yt em{font-style:normal;font-weight:900;background:var(--hot);color:light-dark(#fff,#1d1a12);border-radius:10px;padding:10px 18px}
+.req{padding-top:0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.req p{margin:0;flex:1 1 260px;font-weight:700}.req a{display:grid;place-items:center;min-height:44px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:var(--pane);color:var(--ink);font-weight:900;text-decoration:none}
 .pl{width:64px;height:46px;border-radius:12px;background:#d92b1f;display:grid;place-items:center}.pl::after{content:"";border-left:18px solid #fff;border-block:11px solid transparent;margin-left:4px}
 .go{background:var(--hot);color:light-dark(#fff,#1d1a12);font-size:20px;font-weight:900;min-height:56px;padding:8px 28px;flex:1 1 240px}
 .go:disabled{opacity:.6}
@@ -57,7 +58,7 @@ dialog{border:3px solid var(--line);border-radius:16px;background:var(--pane);co
 #ls{overflow:auto;max-height:54dvh;margin-top:8px}#ls button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:0;background:none;text-align:left}#ls small{color:var(--soft);font-weight:500}
 .ev{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ev label{font-size:13px;font-weight:700;text-align:center}.ev input{width:100%;min-height:44px;text-align:center;border:2px solid var(--line);border-radius:8px;background:var(--field);font-size:16px;padding:2px}
 @media(max-width:760px){.team,.mem{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{height:158px;padding:10px 11px}.slot .g{font-size:110px}.slot b{font-size:17px}.slot span{font-size:13px}}
-@media(max-width:520px){.yt em{grid-column:1/-1;text-align:center}#mg{width:100%}#mg button{flex:1;padding:6px 4px}.mem{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.yt em{grid-column:1/-1;text-align:center}.req a{width:100%}#mg{width:100%}#mg button{flex:1;padding:6px 4px}.mem{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 
 <header class="w"><p class="se"><b>シーズン M-9</b>レギュ M-D・シングル</p><h1>パーティ構築シミュレーター</h1><p>決めたい枠だけ入れてください。空いた所は、シミュが何千回も戦わせて選びます。</p>
@@ -65,7 +66,7 @@ dialog{border:3px solid var(--line);border-radius:16px;background:var(--pane);co
 <div class="bar"><div class="seg" id="lv" role="group" aria-label="くわしさ"><button data-l="fast">はやい</button><button data-l="normal">ふつう</button><button data-l="deep">じっくり</button></div><div class="seg" id="mg" role="group" aria-label="メガ枠の数"><span>メガ枠</span><button data-g="">おまかせ</button><button data-g="0">0匹</button><button data-g="1">1匹</button><button data-g="2">2匹</button></div><button id="clr">全部空にする</button><button class="go" id="go">パーティを作る</button></div>
 <div id="prog" hidden><span id="pt" role="status"></span><div><i id="pb"></i></div></div><p class="err" id="err" role="alert"></p></header>
 <main id="out" hidden><div class="w" id="plans"></div></main>
-<section class="w"><a class="yt" href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener"><span class="pl" aria-hidden="true"></span><span><b class="g">ゲンミングch</b><span>ポケモンチャンピオンズのパーティ紹介と対戦動画。このツールを作った人のチャンネルです。</span></span><em>チャンネルを見る</em></a></section>
+<section class="w"><a class="yt" href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener"><span class="pl" aria-hidden="true"></span><span><b class="g">ゲンミングch</b><span>ポケモンチャンピオンズのパーティ紹介と対戦動画。このツールを作った人のチャンネルです。</span></span><em>チャンネルを見る</em></a></section><section class="w req"><p>「こんな機能がほしい」「ここがおかしい」は、Xで教えてください。返信でもDMでも大丈夫です。</p><a href="https://x.com/PskLjQvK9dwRFlQ" target="_blank" rel="noopener">Xで要望を送る</a></section>
 <aside class="ad w" aria-label="広告"><small>広告</small><div><a href="https://px.a8.net/svt/ejp?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" rel="nofollow">
 <img border="0" width="300" height="250" alt="" src="https://www26.a8.net/svt/bgt?aid=261228879691&wid=001&eno=01&mid=s00000027222001004000&mc=1"></a>
 <img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" alt=""></div></aside>
@@ -3835,7 +3836,7 @@ async function buildParty(slots,opt,pool,tell){
   for(const t of ord) if(final.length<3&&!final.includes(t)) final.push(t) }
  // 案を選ぶのに使っていない相手で測り直す（たまたま良かった案の数字が高く出るのを防ぐ）
  const g=await play(final,200,L.n3,9,.78,1,"残った案を、新しい相手で測っています");
- return {plans:final.map((t,i)=>report(t,g[i],{mons,rows,T,free})).sort((a,b)=>b.rate-a.rate),played,ctx:{mons,rows,T,free,must,pool,maxMega,minMega}} }
+ return {plans:final.map((t,i)=>report(t,g[i],{mons,rows,T,free})).sort((a,b)=>b.rate-a.rate),played,ctx:{mons,rows,T,free,must,pool,maxMega,minMega,slots:slots.map(c=>c&&{...c})}} }
 function report(t,g,c){ const team=t.map(i=>c.mons[i]),n=g.length,rate=rateOf(g),rows=t.map(i=>c.rows[i]),K=kinds(),s={};
  for(const r of g) for(const o of new Set(r[2])){ const z=s[o]=s[o]||[0,0]; z[0]++; z[1]+=r[0] }
  const th=Object.entries(s).filter(([,v])=>v[0]>=Math.max(10,n*.04)).map(([name,v])=>({name,n:v[0],rate:v[1]/v[0]})).sort((a,b)=>a.rate-b.rate);
@@ -3850,9 +3851,10 @@ function report(t,g,c){ const team=t.map(i=>c.mons[i]),n=g.length,rate=rateOf(g)
 // 1匹だけ替える案：つらい相手を減らせて、全体も下がらないもの
 async function swapFor(plan,name,ctx,tell){ const {pool}=ctx,gen=domain({}); let {mons,rows}=ctx; mons=[...mons]; rows=[...rows]; const have=new Set(mons.map(setKey)),add=gen.filter(d=>!have.has(setKey(d))); tell(.02);
  if(add.length){ const r=(await Promise.all(split(add,12).map(p=>pool({do:"rows",mons:p})))).flat(); mons.push(...add); rows.push(...r) } tell(.15);
- const T=new Table(mons,rows,160); T.maxMega=ctx.maxMega; T.minMega=ctx.minMega; const z=kinds().L.findIndex(k=>k[0]===name),all=gen.map(d=>mons.findIndex(m=>setKey(m)===setKey(d))),slots=ctx.free.length?ctx.free:[0,1,2,3,4,5].filter(i=>!ctx.must.includes(i)),base=Math.max(...plan.t.map(i=>rows[i][z])),L=[];
- for(const k of slots) for(const c of all){ if(plan.t.includes(c)) continue; const u=plan.t.slice(); u[k]=c; if(!T.ok(u)) continue; L.push([T.point(u,[])+1.2*Math.max(0,rows[c][z]-Math.max(0,base)),k,c]) }
+ const T=new Table(mons,rows,160); T.maxMega=ctx.maxMega; T.minMega=ctx.minMega; const z=kinds().L.findIndex(k=>k[0]===name),all=gen.map(d=>mons.findIndex(m=>setKey(m)===setKey(d))),S=ctx.slots||[],open=[0,1,2,3,4,5].filter(i=>!(S[i]&&S[i].sp)),slots=open.length?open:[0,1,2,3,4,5].filter(i=>!ctx.must.includes(i)),okIn=slots.map(k=>open.length&&S[k]?new Set(domain(S[k]).map(setKey)):null),base=Math.max(...plan.t.map(i=>rows[i][z])),L=[];
+ for(const [q,k] of slots.entries()) for(const c of all){ if(plan.t.includes(c)||okIn[q]&&!okIn[q].has(setKey(mons[c]))) continue; const u=plan.t.slice(); u[k]=c; if(!T.ok(u)) continue; L.push([T.point(u,[])+1.2*Math.max(0,rows[c][z]-Math.max(0,base)),k,c]) }
  L.sort((a,b)=>b[0]-a[0]); const pick=[],cnt={}; for(const x of L){ const s=mons[x[2]].sp; if((cnt[s]||0)>=2) continue; cnt[s]=(cnt[s]||0)+1; pick.push(x); if(pick.length>=10) break }
+ if(!pick.length) return {diff:0};
  const hasIt=$range(0,DB.opp.length).filter(i=>oppTeam(i).some(d=>d.name===name)),ks=[...$range(0,60),...hasIt.filter(i=>i<200&&i>=60).slice(0,40)],must=ctx.must.map(i=>mons[plan.t[i]].name); let d=0;
  const play=async(t,ks,sd)=>(await Promise.all(split(ks,10).map(k=>pool({do:"games",team:t.map(i=>mons[i]),must,ks:k,seed:sd})))).flat();
  const ts=pick.map(x=>{const u=plan.t.slice();u[x[1]]=x[2];return u}),r1=await Promise.all(ts.map(t=>play(t,ks,3).then(r=>{tell(.15+.4*++d/ts.length);return r})));
