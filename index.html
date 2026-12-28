@@ -34,6 +34,8 @@ header .se{margin:0 0 6px;font-weight:700}.se b{display:inline-block;background:
 .pl{width:64px;height:46px;border-radius:12px;background:#d92b1f;display:grid;place-items:center}.pl::after{content:"";border-left:18px solid #fff;border-block:11px solid transparent;margin-left:4px}
 .ngb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.ngb b{font-weight:900}.ngb button{white-space:nowrap}.ngb .c{background:var(--ink);color:var(--bg)}.ngb .c::after{content:"×";margin-left:8px}
 .how{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;color:var(--ink);font-size:15px;font-weight:700;text-underline-offset:3px}.how .pl{width:28px;height:20px;border-radius:6px}.how .pl::after{border-left-width:8px;border-block-width:5px;margin-left:2px}
+#st{flex-wrap:wrap}.sty{margin:0 0 14px}.sty p{margin:6px 0 0;font-size:14px;font-weight:700}
+.stl{border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--field);font-size:15px}.stl b{font-weight:900}.stl span{display:block}
 .go{background:var(--hot);color:light-dark(#fff,#1d1a12);font-size:20px;font-weight:900;min-height:56px;padding:8px 28px;flex:1 1 240px}
 .go:disabled{opacity:.6}
 #prog{margin-top:14px;font-weight:700}#prog div{height:16px;border:2px solid var(--line);border-radius:9px;background:var(--pane);overflow:hidden;margin-top:4px}#prog div i{display:block;height:100%;width:0;background:var(--hot)}
@@ -62,10 +64,14 @@ dialog{border:3px solid var(--line);border-radius:16px;background:var(--pane);co
 @media(max-width:760px){.team,.mem{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{height:158px;padding:10px 11px}.slot .g{font-size:110px}.slot b{font-size:17px}.slot span{font-size:13px}}
 @media(max-width:380px){#mg span{padding:0 0 0 8px}#mg button{padding:6px 2px;font-size:15px;white-space:nowrap}}
 @media(max-width:520px){.yt em{grid-column:1/-1;text-align:center}.req a{width:100%}#mg{width:100%}#mg button{flex:1 0 auto;padding:6px 4px}.mem{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){#st{width:100%!important;display:grid;grid-template-columns:repeat(3,1fr)}#st span{grid-column:1/-1;padding:6px 12px 0}#st button{padding:6px 2px}}
+.rb{display:flex;gap:6px;padding-block:14px 0}.rb a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 22px;border:3px solid var(--line);border-radius:10px;background:var(--pane);color:var(--ink);font-weight:900;text-decoration:none}.rb a[aria-current]{background:var(--ink);color:var(--bg)}.rb small{font-size:12px}
+@media(max-width:520px){.rb a{flex:1;padding:6px 8px}}
 </style></head><body>
 
 <header class="w"><p class="se"><b>シーズン M-9</b>レギュ M-D・シングル</p><h1>パーティ構築シミュレーター</h1><p>決めたい枠だけ入れてください。空いた所は、シミュが何千回も戦わせて選びます。</p>
 <div class="team" id="team"></div>
+<div class="sty"><div class="seg" id="st" role="group" aria-label="構築の種類" style="width:fit-content"><span>構築の種類</span><button data-s="">おまかせ</button><button data-s="サイクル">サイクル</button><button data-s="対面">対面</button><button data-s="展開">展開</button><button data-s="受けループ">受けループ</button></div><p id="std"></p></div>
 <div class="ngb" id="ng" role="group" aria-label="入れたくないポケモン"></div>
 <div class="bar"><div class="seg" id="lv" role="group" aria-label="くわしさ"><button data-l="fast">はやい</button><button data-l="normal">ふつう</button><button data-l="deep">じっくり</button></div><div class="seg" id="mg" role="group" aria-label="メガ枠の数"><span>メガ枠</span><button data-g="">おまかせ</button><button data-g="0">0匹</button><button data-g="1">1匹</button><button data-g="2">2匹</button></div><button id="clr">全部空にする</button><button class="go" id="go">パーティを作る</button></div>
 <div id="prog" hidden><span id="pt" role="status"></span><div><i id="pb"></i></div></div><p class="err" id="err" role="alert"></p><a class="how" href="https://youtu.be/77DIDrk0p1c" target="_blank" rel="noopener"><span class="pl" aria-hidden="true"></span>使い方は動画で（ゲンミングch）</a></header>
@@ -74,7 +80,7 @@ dialog{border:3px solid var(--line);border-radius:16px;background:var(--pane);co
 <aside class="ad w" aria-label="広告"><small>広告</small><div><a href="https://px.a8.net/svt/ejp?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" rel="nofollow">
 <img border="0" width="300" height="250" alt="" src="https://www26.a8.net/svt/bgt?aid=261228879691&wid=001&eno=01&mid=s00000027222001004000&mc=1"></a>
 <img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" alt=""></div></aside>
-<footer class="w"><p id="inf"></p><p>勝率はシミュの中での目安です。シミュは1手先までしか読まないので、実際の勝率とはちがいます。全部の組み合わせは試せないので「一番強いパーティ」ではなく「シミュのおすすめ」です。</p><p>役割の「崩し」は、よく見る受けポケモン20匹のうち7割以上を2発で倒せる型か、ちょうはつ・トリックなどで受けを止められる型に付きます。</p><p>計算は全部この画面の中でしていて、入れた内容はどこにも送りません。</p><p>このページには広告があります。広告の会社が、Cookieなどを使って広告を出すことがあります。</p><p>アクセス数を知るために、Cloudflare Web Analytics を使っています。</p><p>個人が作った非公式のツールです。任天堂・株式会社ポケモンなどの公式とは関係ありません。</p><p>運営：<a href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener">ゲンミングch</a></p></footer>
+<footer class="w"><p id="inf"></p><p>勝率はシミュの中での目安です。シミュは1手先までしか読まないので、実際の勝率とはちがいます。受けループや展開のように何手も先を考える構築は、勝率が低めに出ます。全部の組み合わせは試せないので「一番強いパーティ」ではなく「シミュのおすすめ」です。</p><p>役割の「崩し」は、よく見る受けポケモン20匹のうち7割以上を2発で倒せる型か、ちょうはつ・トリックなどで受けを止められる型に付きます。</p><p>計算は全部この画面の中でしていて、入れた内容はどこにも送りません。</p><p>このページには広告があります。広告の会社が、Cookieなどを使って広告を出すことがあります。</p><p>アクセス数を知るために、Cloudflare Web Analytics を使っています。</p><p>個人が作った非公式のツールです。任天堂・株式会社ポケモンなどの公式とは関係ありません。</p><p>運営：<a href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener">ゲンミングch</a></p></footer>
 <dialog id="ed" aria-labelledby="edh"><h2 id="edh" style="font-size:22px"></h2><div id="edb"></div></dialog>
 <dialog id="pk" aria-label="選ぶ"><input id="q" placeholder="名前でさがす（ひらがなでもOK）" autocomplete="off"><div id="ls"></div></dialog>
 <script id="core">// Python の書き方を JavaScript で同じ動きにする小さな部品
@@ -4526,20 +4532,24 @@ function makeSet(sp,c={}){ const u=DB.U[sp],mv=(c.moves||[]).filter(Boolean),for
 const stoneOf=d=>d.mega?d.stone:d.item;
 function setKey(d){ return [d.sp,stoneOf(d),d.nature,d.ev,d.moves,d.mega?d.ab0:d.ability].join() }
 // 空いた枠に入れてよい型の一覧（枠の条件 c に合うものだけ）
-function domain(c){ const out={},add=d=>{ if(d&&d.moves.length&&((c.moves||[]).filter(Boolean).length>=4||d.moves.some(m=>M[m][1]!=="X"||m==="へんしん"))) out[setKey(d)]=d };
+// 構築の種類に合う技を持った型も、候補に足す（使用率で1割以上の技だけ）
+const STYLEMOVE={サイクル:m=>PIVOT.includes(m)||isRec(m),対面:m=>M[m][2]>0&&M[m][5]>0&&m!=="ねこだまし"||["みちづれ","カウンター","ミラーコート"].includes(m),展開:m=>LEAD.includes(m)||M[m][1]==="X"&&M[m][6].self&&["A","C","S"].some(k=>(M[m][6].self[k]||0)>0),受けループ:m=>isRec(m)||CHIP.includes(m)};
+const isRec=m=>{const f=M[m][6];return !!(f.heal||f.wish||f.rest)};
+function domain(c,style){ const out={},add=d=>{ if(d&&d.moves.length&&((c.moves||[]).filter(Boolean).length>=4||d.moves.some(m=>M[m][1]!=="X"||m==="へんしん"))) out[setKey(d)]=d };
  const has=c.moves&&c.moves.some(Boolean),one=sp=>{ const u=DB.U[sp];
   if(c.item){ add(makeSet(sp,c)); return }
   let its=u.it.filter(x=>x[1]>=(c.sp?5:10)).map(x=>x[0]),st=its.filter(x=>DB.STONE[x]&&(c.sp||u.it.find(y=>y[0]===x)[1]>=20)),no=its.filter(x=>!DB.STONE[x]).slice(0,c.sp?4:3);
   if(c.mega!==0) for(const x of st) add(makeSet(sp,{...c,item:x}));
   if(c.mega!==1){ for(const x of no) if(!(NOSTAT.includes(x)&&(c.moves||[]).some(m=>m&&M[m][1]==="X"&&!(m==="トリック"&&x!=="とつげきチョッキ")))) add(makeSet(sp,{...c,item:x})); if(!no.length) add(makeSet(sp,c)) }
-  if(c.sp&&!Object.keys(out).length) add(makeSet(sp,c)) };
- if(c.sp) one(c.sp); else for(const sp of c.type||has||c.ability||c.item?RANK:RANK.slice(0,DB.info.auto)){ const u=DB.U[sp];
+  if(c.sp&&!Object.keys(out).length) add(makeSet(sp,c));
+  const f=STYLEMOVE[style],cm=(c.moves||[]).filter(Boolean); if(f&&cm.length<4) for(const [m,p] of u.mv) if(p>=(c.sp?10:15)&&!cm.includes(m)&&f(m)) { const ok=no.filter(x=>M[m][1]!=="X"||!NOSTAT.includes(x)).slice(0,2),L=[...(c.mega===1?[]:ok.length?ok:[undefined]),...(c.mega===0?[]:st.slice(0,1))]; for(const x of L) add(makeSet(sp,{...c,item:x,moves:[...cm,m]})) } };
+ if(c.sp) one(c.sp); else for(const sp of c.type||has||c.ability||c.item?RANK:style==="受けループ"?RANK:RANK.slice(0,DB.info.auto)){ const u=DB.U[sp];
   if(c.type&&!u.t.includes(c.type)&&!Object.values(DB.MG).some(m=>m.f===sp&&m.t.includes(c.type))) continue;
   if(has&&!c.moves.every(m=>!m||u.l.includes(m))) continue;
   if(c.ability&&!u.xa.includes(c.ability)) continue;
   if(c.item){ if(DB.STONE[c.item]?DB.MG[DB.STONE[c.item]].f!==sp:!u.it.some(x=>x[0]===c.item)) continue }
   one(sp) }
- let L=Object.values(out); if(c.type) L=L.filter(d=>d.types.includes(c.type)); return L }
+ let L=Object.values(out); if(c.type) L=L.filter(d=>d.types.includes(c.type)); if(style==="受けループ"&&!c.sp&&!c.type&&!has&&!c.item&&!c.ability){ const top=new Set(RANK.slice(0,DB.info.auto)); L=L.filter(d=>top.has(d.sp)||traitOf(d).solid) } return L }   // 受けループだけは、あまり使われていない受けポケモンも候補に入れる
 // ---- 相手
 let OPPM=null; function oppTeam(i){ OPPM=OPPM||{}; const t=DB.opp[i%DB.opp.length]; return t.map(j=>OPPM[j]||(OPPM[j]=decode(DB.sets[j]))) }
 let KIND=null; function kinds(){ if(KIND) return KIND; const ix={},L=[]; const T=DB.opp.map(t=>{ const r=t.map(j=>{ const e=DB.sets[j],k=e[0]+"|"+e[6]; if(!(k in ix)){ix[k]=L.length;L.push([e[0],!!e[6]])} return ix[k] }); while(r.length<6) r.push(-1); return r.slice(0,6) });
@@ -4557,7 +4567,28 @@ function breaks(d){ const k=setKey(d); let v=BRK.get(k); if(v!==undefined) retur
 const isBreaker=d=>d.moves.some(m=>STOPWALL.includes(m))||breaks(d)>=.7;
 function rolesOf(d){ const s=d.st,r=[]; if(fastOf(d)>=150) r.push("高速"); if(isBreaker(d)) r.push("崩し"); if(s.H*s.B>=24000&&Math.max(s.A,s.C)<190) r.push("物理受け"); if(s.H*s.D*(d.item==="とつげきチョッキ"?1.5:1)>=24000) r.push("特殊受け");
  if(d.moves.some(m=>M[m][1]==="X"&&M[m][6].self&&["A","C","S"].some(k=>(M[m][6].self[k]||0)>0))) r.push("積み"); if(d.moves.some(m=>["ステルスロック","あくび","まきびし","どくびし","リフレクター","ひかりのかべ","オーロラベール"].includes(m))) r.push("起点作成"); return r }
-class Table{ constructor(mons,rows,nOpp){ this.m=mons; this.x=rows; this.T=kinds().T.slice(0,nOpp); this.n=nOpp; this.memo=new Map(); this.sp=mons.map(d=>d.sp); this.it=mons.map(d=>d.mega?"":d.item); this.mg=mons.map(d=>d.mega?1:0); this.fa=mons.map(d=>fastOf(d)>=150?1:0); this.st=mons.map(d=>stopOf(d)?1:0); const nr=DB.info.auto; this.pop=mons.map(d=>{const r=DB.U[d.sp].r; return r?Math.max(0,1-(r-1)/nr):0});   // 実際によく使われているほど大きい（シミュだけだと、使われない型にかたよるため）
+// ---- 物理・特殊のどちらで攻める型か、構築の種類ごとの役目
+const APOW={ちからもち:2,ヨガパワー:2,はりきり:1.5};
+const powOf=(d,m)=>{ const x=M[m],f=x[6]; if(x[1]==="X"||x[2]<=0||FREECAT.includes(m)) return 0; const w=x[2]*(f.triple?6:f.multi?3:f.hits||1)*(d.types.includes(x[0])?1.5:1)*(["charge","recharge","selfko","first","sucker","fut","upper","focusp","lastres","belch","snore","spit","fling","beat"].some(k=>k in f)?.5:1); return w*(x[1]==="P"?d.st.A*(APOW[d.ability]||1)*(d.item==="こだわりハチマキ"?1.5:1):d.st.C*(d.item==="こだわりメガネ"?1.5:1)) };
+function sideOf(d){ let p=0,s=0; for(const m of d.moves){ const w=powOf(d,m); if(M[m][1]==="P") p=Math.max(p,w); else s=Math.max(s,w) } const b=Math.max(p,s); return b<11000?"":p>=b*.85&&s>=b*.85?"両":p>s?"物":"特" }   // 11000：能力110で威力100くらい。それより弱いものは攻め役に数えない
+const PIVOT=["とんぼがえり","ボルトチェンジ","クイックターン","すてゼリフ","さむいギャグ"],LEAD=["ステルスロック","ねばねばネット","まきびし","どくびし","リフレクター","ひかりのかべ","オーロラベール","あくび","おきみやげ","がんせきアックス","ひけん・ちえなみ"],CHIP=["どくどく","やどりぎのタネ","おにび","まとわりつく"];
+function traitOf(d){ const s=d.st,has=L=>d.moves.some(m=>L.includes(m)),big=Math.max(s.A,s.C),side=sideOf(d),r=rolesOf(d),t={};
+ t.P=side==="物"||side==="両"?1:0; t.S=side==="特"||side==="両"?1:0; t.atk=side?1:0;
+ t.rec=d.ability==="さいせいりょく"||d.moves.some(isRec)?1:0; t.pv=has(PIVOT)||d.ability==="さいせいりょく"?1:0;
+ t.wP=s.H*s.B>=24000?1:0; t.wS=s.H*s.D*(d.item==="とつげきチョッキ"?1.5:1)>=24000?1:0; t.wall=(t.wP||t.wS)&&big<190?1:0;
+ t.solid=t.wall&&(t.rec||has(["やどりぎのタネ"])||HEAL.includes(d.item)&&has(["まもる","トーチカ","キングシールド","ニードルガード"]))&&![...CH,"きあいのタスキ","いのちのたま"].includes(d.item)?1:0;
+ t.set=side&&r.includes("積み")?1:0; t.lead=has(LEAD)?1:0; t.stop=stopOf(d)||["マルチスケイル","がんじょう","ファントムガード"].includes(d.ability)||has(["みちづれ","カウンター","ミラーコート"])?1:0; t.fast=fastOf(d)>=150?1:0; t.chip=has(CHIP)?1:0; t.ch=CH.includes(d.item)?1:0; return t }
+let LACKW=1;
+const STYLES=["サイクル","対面","展開","受けループ"],TN=()=>TN.v||(TN.v=Object.keys(_C)),IMM={ふゆう:"じめん",どしょく:"じめん",もらいび:"ほのお",ちょすい:"みず",よびみず:"みず",ちくでん:"でんき",ひらいしん:"でんき",でんきエンジン:"でんき",そうしょく:"くさ"};
+// 足りないものの多さ（0なら、その種類の形がそろっている）
+function lackOf(x,style,covers){ const n=k=>x.reduce((a,t)=>a+t[k],0),sh=(v,want,w)=>Math.max(0,want-v)*w; let q=0;
+ if(style!=="受けループ"){ const lo=Math.min(n("P"),n("S")); q+=(lo>=2?0:lo===1?.5:1.3)+Math.max(0,Math.abs(n("P")-n("S"))-2)*.15 }   // 物理と特殊が2匹ずつはいるように
+ if(style==="サイクル") q+=sh(n("pv"),3,.7)+sh(n("wP"),1,.7)+sh(n("wS"),1,.7)+sh(n("rec"),2,.4)+Math.max(0,n("ch")-2)*.4+covers*.3;
+ if(style==="対面") q+=sh(n("stop"),4,.5)+sh(n("atk"),6,.6)+n("solid")*.6+sh(n("fast"),2,.4);
+ if(style==="展開") q+=sh(n("lead"),1,1.5)+Math.max(0,n("lead")-2)*.5+sh(n("set"),3,.8)+sh(n("stop"),2,.3)+sh(n("fast"),2,.3);
+ if(style==="受けループ") q+=sh(n("solid"),5,.8)+sh(x.filter(t=>t.solid&&t.wP).length,2,.6)+sh(x.filter(t=>t.solid&&t.wS).length,2,.6)+sh(n("chip"),2,.4)+n("ch")*.8+covers*.2;
+ return q }
+class Table{ constructor(mons,rows,nOpp){ this.tr=mons.map(traitOf); this.rs=mons.map(d=>TN().reduce((a,y,i)=>a|(IMM[d.ability]===y||eff(y,d.types)<1?1<<i:0),0)); this.m=mons; this.x=rows; this.T=kinds().T.slice(0,nOpp); this.n=nOpp; this.memo=new Map(); this.sp=mons.map(d=>d.sp); this.it=mons.map(d=>d.mega?"":d.item); this.mg=mons.map(d=>d.mega?1:0); this.fa=mons.map(d=>fastOf(d)>=150?1:0); this.st=mons.map(d=>stopOf(d)?1:0); const nr=DB.info.auto; this.pop=mons.map(d=>{const r=DB.U[d.sp].r; return r?Math.max(0,1-(r-1)/nr):0});   // 実際によく使われているほど大きい（シミュだけだと、使われない型にかたよるため）
  
   const R=ROLES; this.ro=mons.map(d=>rolesOf(d).reduce((a,r)=>a|1<<R.indexOf(r),0)) }
  trio(a,b,c){ const N=this.m.length,k=(a*N+b)*N+c; let r=this.memo.get(k); if(r) return r; if(this.memo.size>60000) this.memo.clear(); const A=this.x[a],B=this.x[b],C=this.x[c],g=new Float32Array(this.n),w=new Float32Array(this.n);
@@ -4567,7 +4598,8 @@ class Table{ constructor(mons,rows,nOpp){ this.m=mons; this.x=rows; this.T=kinds
   for(let a=0;a<s.length-2;a++) for(let b=a+1;b<s.length-1;b++) for(let c=b+1;c<s.length;c++){ if(this.mg[s[a]]+this.mg[s[b]]+this.mg[s[c]]>1) continue; const [g,w]=this.trio(s[a],s[b],s[c]),k=1<<a|1<<b|1<<c; for(let i=0;i<n;i++) if(g[i]>best[i]){best[i]=g[i];cov[i]=w[i];who[i]=k} }
   let g=0,c=0; const sel=s.map(()=>0); for(let i=0;i<n;i++){ if(best[i]<-1e8) continue; g+=best[i]; c+=cov[i]; for(let a=0;a<s.length;a++) if(who[i]>>a&1) sel[a]++ } return {g:g/n,c:c/n,sel:Object.fromEntries(s.map((x,a)=>[x,sel[a]/n]))} }
  ok(t){ const m=t.reduce((a,i)=>a+this.mg[i],0); if(m>this.maxMega||(t.length===6&&m<(this.minMega||0))) return false; for(let i=0;i<t.length;i++) for(let j=i+1;j<t.length;j++) if(this.sp[t[i]]===this.sp[t[j]]||(this.it[t[i]]&&this.it[t[i]]===this.it[t[j]])) return false; return true }
- point(t,fixed){ const r=this.team(t); let p=.5*r.g+8*r.c; if(fixed.length) p+=2*fixed.reduce((a,i)=>a+Math.min(r.sel[t[i]],.5),0)/fixed.length; if(!t.some(i=>this.fa[i])) p-=.6; let ro=0,s=0; for(const i of t){ro|=this.ro[i];s+=this.st[i]} for(let i=0;i<ROLES.length;i++) if(ro>>i&1) p+=.06; for(const i of t){ p+=.12*this.pop[i]; if(r.sel[i]<.06) p-=.25 } return p+(s<3?.08*s:.2) } }
+ lack(t){ if(this.style==="なし") return 0; let c=0,u=0; for(const i of t) u|=this.rs[i]; for(let i=0;i<TN().length;i++) if(!(u>>i&1)) c++; return lackOf(t.map(i=>this.tr[i]),this.style,c) }
+ point(t,fixed){ const r=this.team(t); let p=.5*r.g+8*r.c-LACKW*this.lack(t); if(fixed.length) p+=2*fixed.reduce((a,i)=>a+Math.min(r.sel[t[i]],.5),0)/fixed.length; if(!t.some(i=>this.fa[i])) p-=.6; let ro=0,s=0; for(const i of t){ro|=this.ro[i];s+=this.st[i]} for(let i=0;i<ROLES.length;i++) if(ro>>i&1) p+=.06; for(const i of t){ p+=.12*this.pop[i]; if(r.sel[i]<.06) p-=.25 } return p+(s<3?.08*s:.2) } }
 function search(T,dom,fixed,starts,seed){ const out=[],rng=new $Rng(seed),pick=a=>a[Math.floor(rng.random()*a.length)],n=dom.length;
  for(let z=0;z<starts;z++){ let t=null; for(let k=0;k<4000&&!t;k++){ const order=[...dom.keys()].sort((a,b)=>dom[a].length-dom[b].length),u=Array(n).fill(-1); let ok=true; for(const i of order){ let q=-1; for(let y=0;y<12;y++){ const x=pick(dom[i]); u[i]=x; if(T.ok(u.filter(v=>v>=0))){q=x;break} } if(q<0){ok=false;break} } if(ok) t=u } if(!t) continue;
   let best=T.point(t,fixed); for(let r=0;r<1+z%3;r++){ let up=false; const ks=[...dom.keys()].filter(i=>dom[i].length>1); for(let i=ks.length-1;i>0;i--){const j=Math.floor(rng.random()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}
@@ -4581,7 +4613,7 @@ let TB=null;
 function work(m){ switch(m.do){
  case "boot": boot(m.data); return 1;
  case "rows": return rowsFor(m.mons);
- case "search": if(m.mons){ TB=new Table(m.mons,m.rows,m.nOpp); TB.maxMega=m.maxMega; TB.minMega=m.minMega } return search(TB,m.dom,m.fixed,m.starts,m.seed);
+ case "search": if(m.mons){ TB=new Table(m.mons,m.rows,m.nOpp); TB.maxMega=m.maxMega; TB.minMega=m.minMega; TB.style=m.style } return search(TB,m.dom,m.fixed,m.starts,m.seed);
  case "games": return games(m.team,m.must,m.ks,m.seed) } }
 
 // ---- 全体の流れ：探す → 少し戦わせる → 1匹ずつ入れ替えてまた戦わせる → 残った3案を、別の相手で多めに戦わせて測る
@@ -4590,7 +4622,7 @@ const rateOf=g=>g.reduce((a,x)=>a+x[0],0)/g.length;
 const selRate=(g,n)=>g.filter(x=>x[1].includes(n)).length/g.length;
 const split=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
 async function buildParty(slots,opt,pool,tell){
- const L=LEVEL[opt.level],ban=new Set(opt.ng||[]),raw=slots.map(c=>domain(c||{})),doms=raw.map((d,i)=>slots[i]&&slots[i].sp?d:d.filter(x=>!ban.has(x.sp)));   // 入れたくないポケモンは、名前を決めていない枠の候補から外す
+ const L=LEVEL[opt.level],ban=new Set(opt.ng||[]),raw=slots.map(c=>domain(c||{},opt.style)),doms=raw.map((d,i)=>slots[i]&&slots[i].sp?d:d.filter(x=>!ban.has(x.sp)));   // 入れたくないポケモンは、名前を決めていない枠の候補から外す
  if(doms.some((d,i)=>!d.length&&raw[i].length)) throw new Error("入れたくないポケモンを外すと、条件に合うポケモンが残りません。外すポケモンか条件をへらしてください"); const e=doms.findIndex(d=>!d.length); if(e>=0) throw new Error(`${e+1}つ目の枠の条件に合う型が見つかりません。条件を1つへらしてください`);
  const sps=slots.map((c,i)=>c&&c.sp).filter(Boolean),dup=sps.find((s,i)=>sps.indexOf(s)!==i); if(dup) throw new Error(`${dup}が2匹います。同じポケモンは1匹までです`);
  const its=slots.map(c=>c&&c.item).filter(Boolean),di=its.find((s,i)=>its.indexOf(s)!==i); if(di) throw new Error(`${di}が2つあります。同じ持ち物は1つまでです`);
@@ -4599,10 +4631,10 @@ async function buildParty(slots,opt,pool,tell){
  const mons=[],ix={},id=d=>{const k=setKey(d);if(!(k in ix)){ix[k]=mons.length;mons.push(d)}return ix[k]};
  const dom=doms.map(d=>d.map(id)),fixed=slots.map((c,i)=>c&&c.sp?i:-1).filter(i=>i>=0),free=[0,1,2,3,4,5].filter(i=>dom[i].length>1);
  tell("相性の表を作っています",0); let done=0; const parts=split(mons,12),rows=(await Promise.all(parts.map(p=>pool({do:"rows",mons:p}).then(r=>{tell("相性の表を作っています",++done/parts.length*.12);return r})))).flat();
- const T=new Table(mons,rows,160); T.maxMega=maxMega; T.minMega=minMega;
+ const T=new Table(mons,rows,160); T.maxMega=maxMega; T.minMega=minMega; T.style=opt.style;
  let cand; if(!free.length){ const t=dom.map(d=>d[0]); if(!T.ok(t)) throw new Error("この6匹は、ポケモンか持ち物が重なっているか、メガが多すぎます"); cand=[t] }
  else { tell("組み合わせを探しています",.12); const w=pool.size,per=Math.max(2,Math.ceil(L.starts/w/3)),jobs=w*3; done=0;
-  const r=(await Promise.all(Array.from({length:jobs},(_,s)=>pool({do:"search",dom,fixed,starts:per,seed:s+1+(opt.seed||0)*100},{mons,rows,nOpp:160,maxMega,minMega}).then(x=>{tell("組み合わせを探しています",.12+ ++done/jobs*.2);return x})))).flat().sort((a,b)=>b[0]-a[0]);
+  const r=(await Promise.all(Array.from({length:jobs},(_,s)=>pool({do:"search",dom,fixed,starts:per,seed:s+1+(opt.seed||0)*100},{mons,rows,nOpp:160,maxMega,minMega,style:opt.style}).then(x=>{tell("組み合わせを探しています",.12+ ++done/jobs*.2);return x})))).flat().sort((a,b)=>b[0]-a[0]);
   if(!r.length) throw new Error(`条件に合う6匹が作れませんでした。${fix==null?"":"メガ枠の数か、"}条件をへらしてください`); cand=[]; const lim=Math.max(0,Math.ceil(free.length/2)); // 似た案ばかり試さない
  
   for(let q=lim;q<=free.length&&cand.length<L.top;q++) for(const [,t] of r){ if(cand.length>=L.top) break; const f=free.map(i=>t[i]); if(!cand.some(c=>{const s=new Set(free.map(i=>c[i]));return f.filter(x=>s.has(x)).length>q-(q===free.length?1:0)})) cand.push(t) } }
@@ -4610,7 +4642,7 @@ async function buildParty(slots,opt,pool,tell){
  const play=async(ts,from,n,seed,p0,p1,msg)=>{ const J=ts.flatMap(t=>split($range(from,from+n),10).map(ks=>[t,ks])); let d=0; total+=ts.length*n; const out=ts.map(()=>[]);
   await Promise.all(J.map(([t,ks])=>pool({do:"games",team:t.map(i=>mons[i]),must:must.map(i=>mons[t[i]].name),ks,seed}).then(r=>{out[ts.indexOf(t)].push(...r);played+=r.length;tell(msg,p0+(p1-p0)*++d/J.length,played)}))); return out };
  const keep=(ts,o)=>ts.forEach((t,i)=>{const k=K(t),x=res.get(k)||{t,g:[]};x.g.push(...o[i]);res.set(k,x)});
- const good=x=>rateOf(x.g)+(fixed.length?.15*fixed.reduce((a,i)=>a+Math.min(.5,selRate(x.g,mons[x.t[i]].name)),0)/fixed.length:0)+.05*x.t.reduce((a,i)=>a+T.pop[i],0)/6;
+ const good=x=>rateOf(x.g)+(fixed.length?.15*fixed.reduce((a,i)=>a+Math.min(.5,selRate(x.g,mons[x.t[i]].name)),0)/fixed.length:0)+.05*x.t.reduce((a,i)=>a+T.pop[i],0)/6-.06*T.lack(x.t);
  let final;
  if(cand.length===1) final=cand; else {
   keep(cand,await play(cand,0,L.n1,1,.32,.5,"案どうしを戦わせています"));
@@ -4620,8 +4652,10 @@ async function buildParty(slots,opt,pool,tell){
   for(const t of ord) if(final.length<3&&!final.includes(t)) final.push(t) }
  // 案を選ぶのに使っていない相手で測り直す（たまたま良かった案の数字が高く出るのを防ぐ）
  const g=await play(final,200,L.n3,9,.78,1,"残った案を、新しい相手で測っています");
- return {plans:final.map((t,i)=>report(t,g[i],{mons,rows,T,free,must})).sort((a,b)=>b.rate-a.rate),played,ctx:{mons,rows,T,free,must,pool,maxMega,minMega,ban:[...ban],slots:slots.map(c=>c&&{...c})}} }
-function report(t,g,c){ const team=t.map(i=>c.mons[i]),n=g.length,rate=rateOf(g),rows=t.map(i=>c.rows[i]),K=kinds(),s={};
+ return {plans:final.map((t,i)=>report(t,g[i],{mons,rows,T,free,must})).sort((a,b)=>b.rate-a.rate),played,ctx:{mons,rows,T,free,must,pool,maxMega,minMega,style:opt.style,ban:[...ban],slots:slots.map(c=>c&&{...c})}} }
+// 構築の種類ごとに、だれがどの役か
+const STYLEROLE={サイクル:[["交代しながら動く役","pv"],["攻撃を受ける役","wall"]],対面:[["1対1に強い役","stop"]],展開:[["先に場を作る役","lead"],["能力を上げて攻める役","set"]],受けループ:[["攻撃を受け続ける役","solid"],["じわじわ削る役","chip"]]};
+function report(t,g,c){ const team=t.map(i=>c.mons[i]),tr=team.map(traitOf),sty=c.T.style,n=g.length,rate=rateOf(g),rows=t.map(i=>c.rows[i]),K=kinds(),s={};
  for(const r of g) for(const o of new Set(r[2])){ const z=s[o]=s[o]||[0,0]; z[0]++; z[1]+=r[0] }
  const th=Object.entries(s).filter(([,v])=>v[0]>=Math.max(10,n*.04)).map(([name,v])=>({name,n:v[0],rate:v[1]/v[0]})).sort((a,b)=>a.rate-b.rate);
  for(const x of th.slice(0,3)) x.trio=trioAgainst(rows,team,x.name,c.must);
@@ -4631,12 +4665,12 @@ function report(t,g,c){ const team=t.map(i=>c.mons[i]),n=g.length,rate=rateOf(g)
  const types=Object.keys(_C),im={じめん:["ふゆう"],ほのお:["もらいび"],みず:["ちょすい","よびみず"],でんき:["ちくでん","ひらいしん"]};
  return {t,team,g,rate,pm:1.96*Math.sqrt(rate*(1-rate)/n),n,sel:team.map(d=>selRate(g,d.name)),threats:th.slice(0,3),strong:th.slice(-3).reverse(),
   cover:cover.map(c=>c.sort((a,b)=>b[1]*Math.sqrt(b[2])-a[1]*Math.sqrt(a[2])).slice(0,3).map(x=>x[0])),hole,
-  weak:types.filter(y=>!team.some(d=>(im[y]||[]).includes(d.ability)||eff(y,d.types)<1)),noRole:ROLES.filter(r=>!team.some(d=>rolesOf(d).includes(r))),roles:team.map(rolesOf)} }
+  weak:types.filter(y=>!team.some(d=>(im[y]||[]).includes(d.ability)||eff(y,d.types)<1)),noRole:ROLES.filter(r=>!team.some(d=>rolesOf(d).includes(r))),roles:team.map(rolesOf),phys:tr.filter(x=>x.P).length,spec:tr.filter(x=>x.S).length,style:STYLEROLE[sty]?{name:sty,short:c.T.lack(t)>.7,who:STYLEROLE[sty].map(([l,k])=>[l,team.filter((_,i)=>tr[i][k]).map(d=>d.name)])}:null} }
 // 1匹だけ替える案：つらい相手を減らせて、全体も下がらないもの
-async function swapFor(plan,name,ctx,tell){ const {pool}=ctx,ban=new Set(ctx.ban||[]),gen=domain({}).filter(d=>!ban.has(d.sp)); let {mons,rows}=ctx; mons=[...mons]; rows=[...rows]; const have=new Set(mons.map(setKey)),add=gen.filter(d=>!have.has(setKey(d))); tell(.02);
+async function swapFor(plan,name,ctx,tell){ const {pool}=ctx,ban=new Set(ctx.ban||[]),gen=domain({},ctx.style).filter(d=>!ban.has(d.sp)); let {mons,rows}=ctx; mons=[...mons]; rows=[...rows]; const have=new Set(mons.map(setKey)),add=gen.filter(d=>!have.has(setKey(d))); tell(.02);
  if(add.length){ const r=(await Promise.all(split(add,12).map(p=>pool({do:"rows",mons:p})))).flat(); mons.push(...add); rows.push(...r) } tell(.15);
- const T=new Table(mons,rows,160); T.maxMega=ctx.maxMega; T.minMega=ctx.minMega; const z=kinds().L.findIndex(k=>k[0]===name),all=gen.map(d=>mons.findIndex(m=>setKey(m)===setKey(d))),S=ctx.slots||[],open=[0,1,2,3,4,5].filter(i=>!(S[i]&&S[i].sp)),slots=open.length?open:[0,1,2,3,4,5].filter(i=>!ctx.must.includes(i)),okIn=slots.map(k=>open.length&&S[k]?new Set(domain(S[k]).map(setKey)):null),base=Math.max(...plan.t.map(i=>rows[i][z])),L=[];
- for(const [q,k] of slots.entries()) for(const c of all){ if(plan.t.includes(c)||okIn[q]&&!okIn[q].has(setKey(mons[c]))) continue; const u=plan.t.slice(); u[k]=c; if(!T.ok(u)) continue; L.push([T.point(u,[])+1.2*Math.max(0,rows[c][z]-Math.max(0,base)),k,c]) }
+ const T=new Table(mons,rows,160); T.maxMega=ctx.maxMega; T.minMega=ctx.minMega; T.style=ctx.style; const lk=T.lack(plan.t),z=kinds().L.findIndex(k=>k[0]===name),all=gen.map(d=>mons.findIndex(m=>setKey(m)===setKey(d))),S=ctx.slots||[],open=[0,1,2,3,4,5].filter(i=>!(S[i]&&S[i].sp)),slots=open.length?open:[0,1,2,3,4,5].filter(i=>!ctx.must.includes(i)),okIn=slots.map(k=>open.length&&S[k]?new Set(domain(S[k],ctx.style).map(setKey)):null),base=Math.max(...plan.t.map(i=>rows[i][z])),L=[];
+ for(const [q,k] of slots.entries()) for(const c of all){ if(plan.t.includes(c)||okIn[q]&&!okIn[q].has(setKey(mons[c]))) continue; const u=plan.t.slice(); u[k]=c; if(!T.ok(u)||T.lack(u)>lk+.3) continue; L.push([T.point(u,[])+1.2*Math.max(0,rows[c][z]-Math.max(0,base)),k,c]) }
  L.sort((a,b)=>b[0]-a[0]); const pick=[],cnt={}; for(const x of L){ const s=mons[x[2]].sp; if((cnt[s]||0)>=2) continue; cnt[s]=(cnt[s]||0)+1; pick.push(x); if(pick.length>=10) break }
  if(!pick.length) return {diff:0};
  const hasIt=$range(0,DB.opp.length).filter(i=>oppTeam(i).some(d=>d.name===name)),ks=[...$range(0,60),...hasIt.filter(i=>i<200&&i>=60).slice(0,40)],must=ctx.must.map(i=>mons[plan.t[i]].name); let d=0;
@@ -4670,7 +4704,8 @@ const pool=(job,sh)=>new Promise((ok,bad)=>{Q.push({id:++no,job,sh,ok,no:bad});p
 function slotView(c,i){ if(!c) return `<button class="slot no" data-i="${i}"><b>空いている枠</b><span>シミュが選びます<br>押すと決められます</span><em class="g" style="font-style:normal">？</em></button>`;
  const f=c.item&&X.STONE[c.item],t=c.sp?(f?DB.MG[f].t:DB.U[c.sp].t):c.type?[c.type]:null,n=c.sp?(f||c.sp):c.type?c.type+"タイプ":"ポケモンはおまかせ",L=[c.item,c.nature,...(c.moves||[])].filter(Boolean);
  return `<button class="slot${t?"":" no"}" data-i="${i}" style="${t?two(t):""}"><b>${esc(n)}</b><span>${L.length?L.slice(0,4).map(esc).join("<br>"):"型はおまかせ"}</span><em class="g" style="font-style:normal">${esc(c.sp?glyph(n):"？")}</em>${c.must&&c.sp?"<i>毎回選出</i>":""}</button>` }
-function draw(){ S.ng=S.ng.filter(n=>!S.slots.some(c=>c&&c.sp===n)); $("ng").innerHTML=`<b>入れたくないポケモン</b>${S.ng.map(n=>`<button class="c" data-n="${esc(n)}" aria-label="${esc(n)}を外すのをやめる">${esc(n)}</button>`).join("")}<button data-add="1">＋ 選ぶ</button>`; $("team").innerHTML=S.slots.map(slotView).join(""); document.querySelectorAll("#lv button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lv)); document.querySelectorAll("#mg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===String(S.mega??""))); $("go").textContent=S.slots.every(c=>c&&c.sp)?"この6匹を診断する":"パーティを作る"; save() }
+const STD={"":"種類は決めずに、勝てる組み合わせを探します。",サイクル:"交代しながら有利な相手に当てていく構築です。",対面:"交代は少なめに、1対1で勝てるポケモンを並べる構築です。",展開:"先に場を整えてから、能力を上げたエースで攻める構築です。",受けループ:"回復できる受けポケモンで守りながら、少しずつ削る構築です。"};
+function draw(){ if(!(S.st in STD)) S.st=""; document.querySelectorAll("#st button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.st)); $("std").textContent=S.slots.every(c=>c&&c.sp)?"6匹とも決まっているので、構築の種類は使いません。":STD[S.st]; S.ng=S.ng.filter(n=>!S.slots.some(c=>c&&c.sp===n)); $("ng").innerHTML=`<b>入れたくないポケモン</b>${S.ng.map(n=>`<button class="c" data-n="${esc(n)}" aria-label="${esc(n)}を外すのをやめる">${esc(n)}</button>`).join("")}<button data-add="1">＋ 選ぶ</button>`; $("team").innerHTML=S.slots.map(slotView).join(""); document.querySelectorAll("#lv button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lv)); document.querySelectorAll("#mg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===String(S.mega??""))); $("go").textContent=S.slots.every(c=>c&&c.sp)?"この6匹を診断する":"パーティを作る"; save() }
 // ---- 一覧から選ぶ
 const kata=s=>s.normalize("NFKC").replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).toUpperCase();let pkL=[],pkF=null;
 function pick(L,f){ pkL=L;pkF=f;$("q").value="";list();$("pk").showModal();$("q").focus() }
@@ -4698,14 +4733,15 @@ $("edb").addEventListener("input",e=>{ const c=S.slots[cur]; if(!c) return; if(e
  const v=[0,1,2,3,4,5].map(j=>$("ev"+j).value.trim()),n=v.map(x=>parseInt(x||0)); const sum=n.reduce((a,b)=>a+b,0),bad=n.some(x=>!(x>=0&&x<=32))||sum>66; $("evs").textContent=bad?`合計 ${sum}。1つ32まで、合計66までにしてください（今は使いません）`:`合計 ${sum} / 66`; if(v.every(x=>!x)||bad) delete c.ev; else c.ev=n; draw() });
 $("team").onclick=e=>{const b=e.target.closest(".slot"); if(b&&!busy) openEd(+b.dataset.i)};
 $("ng").onclick=e=>{ const b=e.target.closest("button"); if(!b||busy) return; if(b.dataset.n){ S.ng=S.ng.filter(n=>n!==b.dataset.n); return draw() } const no=new Set([...S.ng,...S.slots.map(c=>c&&c.sp)]); pick(Object.entries(DB.U).filter(([n])=>!no.has(n)).sort((a,b)=>(a[1].r||999)-(b[1].r||999)).map(([n,v])=>[n,v.t.join("・")]),n=>{S.ng.push(n);draw()}) };
+$("st").onclick=e=>{const b=e.target.closest("button"); if(b&&!busy){S.st=b.dataset.s;draw()}};
 $("lv").onclick=e=>{const b=e.target.closest("button"); if(b){S.lv=b.dataset.l;draw()}}; $("mg").onclick=e=>{const b=e.target.closest("button"); if(b&&!busy){S.mega=b.dataset.g===""?null:+b.dataset.g;draw()}}; $("clr").onclick=()=>{if(!busy){S.slots=S.slots.map(()=>null);draw()}};
 // ---- 結果
 const chip=d=>`<span class="pick" style="background:${COL[d.types[0]]}">${esc(d.name)}</span>`;
 function member(d,i,p){ const why=p.cover[i]; return `<div class="m" style="${two(d.types)}"><h3>${esc(d.name)}<small>${esc(X.stoneOf(d))}</small></h3><div class="use"><i style="width:${pc(p.sel[i])}%"></i></div><p>選出 ${pc(p.sel[i])}%${p.roles[i].length?"　"+p.roles[i].join("・"):""}${d.kari?"　仮の型":""}</p><p class="mv">${d.moves.map(esc).join(" / ")}</p><p>${esc(d.nature)}　${esc(d.ability)}<br>${"HABCDS".split("").map((k,j)=>d.ev[j]?k+d.ev[j]:"").filter(Boolean).join(" ")}</p>${why.length?`<p class="why">受け持つ相手：${why.map(esc).join("、")}</p>`:""}</div>` }
 function foe(x,p,a,b){ return `<div class="foe"><b>${esc(x.name)}</b><div class="r"><i style="width:${pc(x.rate)}%"></i></div><span>${pc(x.rate)}%</span><div class="d">${x.trio?`<span>おすすめの選出</span>${x.trio.ids.map(i=>chip(p.team[i])).join("")}<button data-sw="${a},${b}">1匹だけ替えるなら？</button>`:""}</div><div class="sw" id="sw${a}-${b}" hidden></div></div>` }
-function show(){ const r=last; $("out").hidden=false; $("plans").innerHTML=r.plans.map((p,a)=>`<section class="plan"><div class="top"><h2>${r.plans.length>1?"案"+(a+1):"診断"}</h2><span class="pct">${pc(p.rate)}%</span><small>シミュの勝率（${p.n}戦、±${pc(p.pm)}）</small></div><div class="mem">${p.team.map((d,i)=>member(d,i,p)).join("")}</div>
+function show(){ const r=last; $("out").hidden=false; $("plans").innerHTML=r.plans.map((p,a)=>`<section class="plan"><div class="top"><h2>${r.plans.length>1?"案"+(a+1):"診断"}</h2><span class="pct">${pc(p.rate)}%</span><small>シミュの勝率（${p.n}戦、±${pc(p.pm)}）</small></div>${p.style?`<div class="stl"><b>構築：${p.style.name}</b>${p.style.who.map(([l,n])=>n.length?`<span>${l}：${n.map(esc).join("、")}</span>`:"").join("")}${p.style.short?"<span>決めた枠の都合で、この種類の形は少しくずれています。</span>":""}</div>`:""}<div class="mem">${p.team.map((d,i)=>member(d,i,p)).join("")}</div>
 <h4>つらい相手</h4>${p.threats.map((x,b)=>foe(x,p,a,b)).join("")}
-<h4>気をつける所</h4><ul>${p.hole.length?`<li>1対1で勝てる味方がいない相手：${p.hole.map(esc).join("、")}</li>`:""}<li>半減以下で受けられないタイプ：${p.weak.join("、")||"なし"}</li>${p.noRole.length?`<li>いない役割：${p.noRole.join("、")}</li>`:""}<li>逆に勝ちやすい相手：${p.strong.map(x=>`${esc(x.name)}（${pc(x.rate)}%）`).join("、")}</li></ul>
+<h4>気をつける所</h4><ul><li>攻め役：物理${p.phys}匹・特殊${p.spec}匹${Math.min(p.phys,p.spec)<2&&Math.abs(p.phys-p.spec)>2?`（${p.phys>p.spec?"物理":"特殊"}にかたよっています）`:""}</li>${p.hole.length?`<li>1対1で勝てる味方がいない相手：${p.hole.map(esc).join("、")}</li>`:""}<li>半減以下で受けられないタイプ：${p.weak.join("、")||"なし"}</li>${p.noRole.length?`<li>いない役割：${p.noRole.join("、")}</li>`:""}<li>逆に勝ちやすい相手：${p.strong.map(x=>`${esc(x.name)}（${pc(x.rate)}%）`).join("、")}</li></ul>
 <div class="bar" style="margin-top:14px"><button data-use="${a}">この6匹を枠に入れる</button><button data-cp="${a}">文字でコピー</button></div></section>`).join("") }
 const toSlot=d=>({sp:d.sp,item:X.stoneOf(d),nature:d.nature,ability:d.mega?d.ab0:d.ability,ev:[...d.ev],moves:[...d.moves]});
 $("plans").onclick=async e=>{ const b=e.target.closest("button"); if(!b) return; const D=b.dataset;
@@ -4713,7 +4749,7 @@ $("plans").onclick=async e=>{ const b=e.target.closest("button"); if(!b) return;
  if(D.cp){ try{ await navigator.clipboard.writeText(X.partyText(last.plans[D.cp].team)); b.textContent="コピーしました" }catch(x){ b.insertAdjacentHTML("afterend",`<textarea style="width:100%;height:12em" readonly>${esc(X.partyText(last.plans[D.cp].team))}</textarea>`) } }
  if(D.sw&&!busy){ const [a,i]=D.sw.split(",").map(Number),p=last.plans[a],x=p.threats[i],box=$(`sw${a}-${i}`),ctx=last.ctx; box.hidden=false; busy=true; b.disabled=true; try{ const r=await X.swapFor(p,x.name,ctx,f=>box.textContent=`替える1匹を探しています… ${pc(f)}%`);
   if(r.diff<=0) box.textContent="1匹替えただけで良くなる案は、見つかりませんでした。上のおすすめの選出で戦うのがよさそうです。"; else { box.innerHTML=`${chip(r.out)} を外して ${chip(r.in)}（${esc(X.stoneOf(r.in))}）を入れる<br><b>全体の勝率 ${pc(r.from)}% → ${pc(r.to)}%</b>${r.vf!=null&&r.vt!=null?`　${esc(x.name)}が出てきた時 ${pc(r.vf)}% → ${pc(r.vt)}%`:""}<br><small>${r.diff>r.pm?"差ははっきりしています":"差は小さく、たまたまかもしれません"}（${200}戦、差の幅 ±${pc(r.pm)}）</small><br>技：${r.in.moves.map(esc).join(" / ")}<br><button>替えた6匹を枠に入れる</button>`; box.querySelector("button").onclick=ev=>{ev.stopPropagation(); S.slots=r.plan.team.map(toSlot); draw(); scrollTo({top:0,behavior:"smooth"})} } }catch(q){ box.textContent=q.message } busy=false; b.disabled=false } };
-$("go").onclick=async()=>{ if(busy) return; busy=true; $("err").textContent=""; $("go").disabled=true; $("prog").hidden=false; $("out").hidden=true; try{ start(); last=await X.buildParty(S.slots,{level:S.lv,mega:S.mega,ng:S.ng},pool,(m,f,n)=>{$("pt").textContent=m+(n?`（${n.toLocaleString()}試合）`:"");$("pb").style.width=pc(f)+"%"}); show(); $("out").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}) }catch(e){ $("err").textContent=e.message } $("prog").hidden=true; $("go").disabled=false; busy=false };
+$("go").onclick=async()=>{ if(busy) return; busy=true; $("err").textContent=""; $("go").disabled=true; $("prog").hidden=false; $("out").hidden=true; try{ start(); last=await X.buildParty(S.slots,{level:S.lv,mega:S.mega,ng:S.ng,style:S.slots.every(c=>c&&c.sp)?"":S.st},pool,(m,f,n)=>{$("pt").textContent=m+(n?`（${n.toLocaleString()}試合）`:"");$("pb").style.width=pc(f)+"%"}); show(); $("out").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}) }catch(e){ $("err").textContent=e.message } $("prog").hidden=true; $("go").disabled=false; busy=false };
 const I=DB.info,dt=I.date.replace(/(\d{4})(\d\d)(\d\d)/,(_,y,m,d)=>`${y}年${+m}月${+d}日`); $("inf").textContent=`シーズン ${I.season}・レギュレーション ${I.reg}（シングル）。型の一覧は ${dt}までの使用率 ${I.n}匹から自動で作成。何も決めていない枠は、上位${I.auto}匹から選びます。`; $("inf").insertAdjacentHTML("beforeend",`<br>Battle data provided by <a href="https://championsbattledata.com/" target="_blank" rel="noopener">Pokémon Champions Battle Data</a>。使えるポケモンと覚える技は Pokémon Showdown（MIT License）、日本語名は PokeAPI。`);
 draw();
 </script><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "57a6279311bc484f901796466716008c"}'></script>
