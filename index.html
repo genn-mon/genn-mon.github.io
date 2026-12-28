@@ -69,7 +69,7 @@ dialog{border:3px solid var(--line);border-radius:16px;background:var(--pane);co
 <aside class="ad w" aria-label="広告"><small>広告</small><div><a href="https://px.a8.net/svt/ejp?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" rel="nofollow">
 <img border="0" width="300" height="250" alt="" src="https://www26.a8.net/svt/bgt?aid=261228879691&wid=001&eno=01&mid=s00000027222001004000&mc=1"></a>
 <img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" alt=""></div></aside>
-<footer class="w"><p id="inf"></p><p>勝率はシミュの中での目安です。シミュは1手先までしか読まないので、実際の勝率とはちがいます。全部の組み合わせは試せないので「一番強いパーティ」ではなく「シミュのおすすめ」です。</p><p>計算は全部この画面の中でしていて、入れた内容はどこにも送りません。</p><p>このページには広告があります。広告の会社が、Cookieなどを使って広告を出すことがあります。</p><p>個人が作った非公式のツールです。任天堂・株式会社ポケモンなどの公式とは関係ありません。</p><p>運営：<a href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener">ゲンミングch</a></p></footer>
+<footer class="w"><p id="inf"></p><p>勝率はシミュの中での目安です。シミュは1手先までしか読まないので、実際の勝率とはちがいます。全部の組み合わせは試せないので「一番強いパーティ」ではなく「シミュのおすすめ」です。</p><p>役割の「崩し」は、よく見る受けポケモン20匹のうち7割以上を2発で倒せる型か、ちょうはつ・トリックなどで受けを止められる型に付きます。</p><p>計算は全部この画面の中でしていて、入れた内容はどこにも送りません。</p><p>このページには広告があります。広告の会社が、Cookieなどを使って広告を出すことがあります。</p><p>個人が作った非公式のツールです。任天堂・株式会社ポケモンなどの公式とは関係ありません。</p><p>運営：<a href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener">ゲンミングch</a></p></footer>
 <dialog id="ed" aria-labelledby="edh"><h2 id="edh" style="font-size:22px"></h2><div id="edb"></div></dialog>
 <dialog id="pk" aria-label="選ぶ"><input id="q" placeholder="名前でさがす（ひらがなでもOK）" autocomplete="off"><div id="ls"></div></dialog>
 <script id="core">// Python の書き方を JavaScript で同じ動きにする小さな部品
@@ -3764,11 +3764,18 @@ function rowsFor(mons){ const g=kinds().L.map(k=>guess(...k)),b=mega_battle(mons
 // ---- 表で速く探す
 const fastOf=d=>d.st.S*(d.item==="こだわりスカーフ"?1.5:1);
 const stopOf=d=>["こだわりスカーフ","きあいのタスキ"].includes(d.item)?d.item:["てんねん","ばけのかわ"].includes(d.ability)?d.ability:d.moves.find(m=>M[m][2]>0&&M[m][5]>0&&m!=="ねこだまし")||null;
-function rolesOf(d){ const s=d.st,r=[]; if(fastOf(d)>=150) r.push("高速"); if(s.H*s.B>=24000&&Math.max(s.A,s.C)<190) r.push("物理受け"); if(s.H*s.D*(d.item==="とつげきチョッキ"?1.5:1)>=24000) r.push("特殊受け");
+// 崩し：よくいる受けポケモンの多くを、一番効く技2発で倒せる。または、受けの動きを止める技を持つ
+const ROLES=["高速","崩し","物理受け","特殊受け","積み","起点作成"],STOPWALL=["ちょうはつ","トリック","すりかえ"],BRK=new Map(),HEAL=["たべのこし","くろいヘドロ"];
+let WALL=null; function walls(){ return WALL||(WALL=RANK.slice(0,DB.info.auto).map(n=>guess(n,false)).filter(d=>d.ev[0]>=20&&Math.max(d.st.A,d.st.C)<190&&(d.st.H*d.st.B>=24000||d.st.H*d.st.D>=24000)).slice(0,20)) }
+function breaks(d){ const k=setKey(d); let v=BRK.get(k); if(v!==undefined) return v; const W=walls(),b=mega_battle([d],W),a=b.T[0][0]; let n=0;
+ for(const w of b.T[1]) if(d.moves.some(m=>{ const f=M[m][6]; if(M[m][1]==="X"||["charge","recharge","selfko","first"].some(x=>x in f)) return false; const x=damage(b,a,w,m),dn=f.self&&(f.self[M[m][1]==="S"?"C":"A"]||0)<0?2/(2-f.self[M[m][1]==="S"?"C":"A"]):1; return x*(1+dn)>=w.max*(HEAL.includes(w.item)?1.0625:1) })) n++;
+ BRK.set(k,v=n/W.length); return v }
+const isBreaker=d=>d.moves.some(m=>STOPWALL.includes(m))||breaks(d)>=.7;
+function rolesOf(d){ const s=d.st,r=[]; if(fastOf(d)>=150) r.push("高速"); if(isBreaker(d)) r.push("崩し"); if(s.H*s.B>=24000&&Math.max(s.A,s.C)<190) r.push("物理受け"); if(s.H*s.D*(d.item==="とつげきチョッキ"?1.5:1)>=24000) r.push("特殊受け");
  if(d.moves.some(m=>M[m][1]==="X"&&M[m][6].self&&["A","C","S"].some(k=>(M[m][6].self[k]||0)>0))) r.push("積み"); if(d.moves.some(m=>["ステルスロック","あくび","まきびし","どくびし","リフレクター","ひかりのかべ","オーロラベール"].includes(m))) r.push("起点作成"); return r }
 class Table{ constructor(mons,rows,nOpp){ this.m=mons; this.x=rows; this.T=kinds().T.slice(0,nOpp); this.n=nOpp; this.memo=new Map(); this.sp=mons.map(d=>d.sp); this.it=mons.map(d=>d.mega?"":d.item); this.mg=mons.map(d=>d.mega?1:0); this.fa=mons.map(d=>fastOf(d)>=150?1:0); this.st=mons.map(d=>stopOf(d)?1:0); const nr=DB.info.auto; this.pop=mons.map(d=>{const r=DB.U[d.sp].r; return r?Math.max(0,1-(r-1)/nr):0});   // 実際によく使われているほど大きい（シミュだけだと、使われない型にかたよるため）
  
-  const R=["高速","物理受け","特殊受け","積み","起点作成"]; this.ro=mons.map(d=>rolesOf(d).reduce((a,r)=>a|1<<R.indexOf(r),0)) }
+  const R=ROLES; this.ro=mons.map(d=>rolesOf(d).reduce((a,r)=>a|1<<R.indexOf(r),0)) }
  trio(a,b,c){ const N=this.m.length,k=(a*N+b)*N+c; let r=this.memo.get(k); if(r) return r; if(this.memo.size>60000) this.memo.clear(); const A=this.x[a],B=this.x[b],C=this.x[c],g=new Float32Array(this.n),w=new Float32Array(this.n);
   for(let i=0;i<this.n;i++){ const t=this.T[i]; let s=0,q=0; for(let j=0;j<6;j++){ const z=t[j]; if(z<0) continue; const v=Math.max(A[z],B[z],C[z]); s+=v; if(v>0) q++ } g[i]=s; w[i]=q/6 } r=[g,w]; this.memo.set(k,r); return r }
  // 6匹の点：いつも一番良い3匹を選ぶとして、勝てる相手の割合など
@@ -3776,7 +3783,7 @@ class Table{ constructor(mons,rows,nOpp){ this.m=mons; this.x=rows; this.T=kinds
   for(let a=0;a<s.length-2;a++) for(let b=a+1;b<s.length-1;b++) for(let c=b+1;c<s.length;c++){ if(this.mg[s[a]]+this.mg[s[b]]+this.mg[s[c]]>1) continue; const [g,w]=this.trio(s[a],s[b],s[c]),k=1<<a|1<<b|1<<c; for(let i=0;i<n;i++) if(g[i]>best[i]){best[i]=g[i];cov[i]=w[i];who[i]=k} }
   let g=0,c=0; const sel=s.map(()=>0); for(let i=0;i<n;i++){ if(best[i]<-1e8) continue; g+=best[i]; c+=cov[i]; for(let a=0;a<s.length;a++) if(who[i]>>a&1) sel[a]++ } return {g:g/n,c:c/n,sel:Object.fromEntries(s.map((x,a)=>[x,sel[a]/n]))} }
  ok(t){ const m=t.reduce((a,i)=>a+this.mg[i],0); if(m>this.maxMega||(t.length===6&&m<(this.minMega||0))) return false; for(let i=0;i<t.length;i++) for(let j=i+1;j<t.length;j++) if(this.sp[t[i]]===this.sp[t[j]]||(this.it[t[i]]&&this.it[t[i]]===this.it[t[j]])) return false; return true }
- point(t,fixed){ const r=this.team(t); let p=.5*r.g+8*r.c; if(fixed.length) p+=2*fixed.reduce((a,i)=>a+Math.min(r.sel[t[i]],.5),0)/fixed.length; if(!t.some(i=>this.fa[i])) p-=.6; let ro=0,s=0; for(const i of t){ro|=this.ro[i];s+=this.st[i]} for(let i=0;i<5;i++) if(ro>>i&1) p+=.06; for(const i of t){ p+=.12*this.pop[i]; if(r.sel[i]<.06) p-=.25 } return p+(s<3?.08*s:.2) } }
+ point(t,fixed){ const r=this.team(t); let p=.5*r.g+8*r.c; if(fixed.length) p+=2*fixed.reduce((a,i)=>a+Math.min(r.sel[t[i]],.5),0)/fixed.length; if(!t.some(i=>this.fa[i])) p-=.6; let ro=0,s=0; for(const i of t){ro|=this.ro[i];s+=this.st[i]} for(let i=0;i<ROLES.length;i++) if(ro>>i&1) p+=.06; for(const i of t){ p+=.12*this.pop[i]; if(r.sel[i]<.06) p-=.25 } return p+(s<3?.08*s:.2) } }
 function search(T,dom,fixed,starts,seed){ const out=[],rng=new $Rng(seed),pick=a=>a[Math.floor(rng.random()*a.length)],n=dom.length;
  for(let z=0;z<starts;z++){ let t=null; for(let k=0;k<4000&&!t;k++){ const order=[...dom.keys()].sort((a,b)=>dom[a].length-dom[b].length),u=Array(n).fill(-1); let ok=true; for(const i of order){ let q=-1; for(let y=0;y<12;y++){ const x=pick(dom[i]); u[i]=x; if(T.ok(u.filter(v=>v>=0))){q=x;break} } if(q<0){ok=false;break} } if(ok) t=u } if(!t) continue;
   let best=T.point(t,fixed); for(let r=0;r<1+z%3;r++){ let up=false; const ks=[...dom.keys()].filter(i=>dom[i].length>1); for(let i=ks.length-1;i>0;i--){const j=Math.floor(rng.random()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}
@@ -3839,7 +3846,7 @@ function report(t,g,c){ const team=t.map(i=>c.mons[i]),n=g.length,rate=rateOf(g)
  const types=Object.keys(_C),im={じめん:["ふゆう"],ほのお:["もらいび"],みず:["ちょすい","よびみず"],でんき:["ちくでん","ひらいしん"]};
  return {t,team,g,rate,pm:1.96*Math.sqrt(rate*(1-rate)/n),n,sel:team.map(d=>selRate(g,d.name)),threats:th.slice(0,3),strong:th.slice(-3).reverse(),
   cover:cover.map(c=>c.sort((a,b)=>b[1]*Math.sqrt(b[2])-a[1]*Math.sqrt(a[2])).slice(0,3).map(x=>x[0])),hole,
-  weak:types.filter(y=>!team.some(d=>(im[y]||[]).includes(d.ability)||eff(y,d.types)<1)),noRole:["高速","物理受け","特殊受け","積み","起点作成"].filter(r=>!team.some(d=>rolesOf(d).includes(r))),roles:team.map(rolesOf)} }
+  weak:types.filter(y=>!team.some(d=>(im[y]||[]).includes(d.ability)||eff(y,d.types)<1)),noRole:ROLES.filter(r=>!team.some(d=>rolesOf(d).includes(r))),roles:team.map(rolesOf)} }
 // 1匹だけ替える案：つらい相手を減らせて、全体も下がらないもの
 async function swapFor(plan,name,ctx,tell){ const {pool}=ctx,gen=domain({}); let {mons,rows}=ctx; mons=[...mons]; rows=[...rows]; const have=new Set(mons.map(setKey)),add=gen.filter(d=>!have.has(setKey(d))); tell(.02);
  if(add.length){ const r=(await Promise.all(split(add,12).map(p=>pool({do:"rows",mons:p})))).flat(); mons.push(...add); rows.push(...r) } tell(.15);
