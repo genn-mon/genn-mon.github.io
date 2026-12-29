@@ -5179,7 +5179,7 @@ function makeSet(sp,c={}){ const u=DB.U[sp],mv=(c.moves||[]).filter(Boolean),for
  const n0=NATURE[c.nature]||[null,null]; if(!want&&!c.ev){ if(n0[1]==="A"||n0[0]==="C") want="S"; if(n0[1]==="C"||n0[0]==="A") want="P" }
  const kind=e=>e[1]===e[3]?(b[1]>=b[3]?"P":"S"):e[1]>e[3]?"P":"S",evs=u.ev.map(x=>x[0]);
  const lead=c.item&&!form&&!c.std&&(!want||want==="B")&&(c.item==="こだわりスカーフ")&&evs[0]?kind(evs[0]):want,atkIt=!c.std&&mainForm(sp)&&!form&&["きあいのタスキ","いのちのたま","たつじんのおび","こだわりスカーフ"].includes(c.item);   // メガで使われるポケモンに、攻めの持ち物を持たせる時は、攻めに振った物を選ぶ
- let ev=c.ev||evs.find(e=>(!want||want==="B"||kind(e)===want)&&(c.item!=="こだわりスカーフ"||e[5]>=20)&&(!["こだわりハチマキ","こだわりメガネ"].includes(c.item)||Math.max(e[1],e[3])>=20)&&(!atkIt||Math.max(e[1],e[3])>=20&&(c.item!=="きあいのタスキ"||e[0]<20)))||(lead==="S"||!lead&&atkIt&&kind(evs[0]||[0,0,0,0,0,0])==="S"?[2,0,0,32,0,32]:lead==="P"||!lead&&atkIt?[2,32,0,0,0,32]:evs[0])||[2,32,0,0,0,32];
+ let ev=c.ev||evs.find(e=>(!want||want==="B"||kind(e)===want)&&(c.item!=="こだわりスカーフ"||e[5]>=20||sp==="メタモン")&&(!["こだわりハチマキ","こだわりメガネ"].includes(c.item)||Math.max(e[1],e[3])>=20)&&(!atkIt||Math.max(e[1],e[3])>=20&&(c.item!=="きあいのタスキ"||e[0]<20)))||(lead==="S"||!lead&&atkIt&&kind(evs[0]||[0,0,0,0,0,0])==="S"?[2,0,0,32,0,32]:lead==="P"||!lead&&atkIt?[2,32,0,0,0,32]:evs[0])||[2,32,0,0,0,32];
  // 決めた技が、攻撃1つ以下と変化技3つ以上（能力を上げる技なし）なら、攻めに32振っても生きない。使用率に耐久の振り方があればそれ、無ければHPと、素早さか守りに振る（2026-12-29 利用者の のろい・みがわり・いたみわけ のミミッキュ）
  const tank=!c.ev&&mv.length>=3&&mv.filter(m=>M[m][1]==="X").length>=3&&!CH.includes(c.item)&&!mv.some(m=>{ const z=M[m][1]==="X"&&M[m][6].self; return z&&(z.A>0||z.C>0)||m==="のろい"&&!(form?DB.MG[form].t:u.t).includes("ゴースト") }); if(tank) ev=evs.find(e=>Math.max(e[1],e[3])<12)||(b[5]>=90?[32,0,2,0,0,32]:b[2]>=b[4]?[32,0,32,0,2,0]:[32,0,2,0,32,0]);
  const k=want==="B"?"B":ev[1]===ev[3]?(want||kind(ev)):kind(ev),bad=k==="P"?"A":k==="S"?"C":"";
@@ -5188,7 +5188,8 @@ function makeSet(sp,c={}){ const u=DB.U[sp],mv=(c.moves||[]).filter(Boolean),for
  const tn=tank&&(k==="S"?{5:"おくびょう",2:"ずぶとい",4:"おだやか"}:{5:"ようき",2:"わんぱく",4:"しんちょう"})[[5,2,4].reduce((x,y)=>ev[y]>ev[x]?y:x)];
  let nature=c.nature||tn||okp[0]||{P:ev[5]>=20?"ようき":"いじっぱり",S:ev[5]>=20?"おくびょう":"ひかえめ",B:"むじゃき"}[k];
  const used=c.avoid||[]; let item=c.item||(u.it.map(x=>x[0]).find(x=>!DB.STONE[x]&&!used.includes(x)&&(x!=="こだわりハチマキ"||k==="P")&&(x!=="こだわりメガネ"||k==="S")&&!(NOSTAT.includes(x)&&mv.some(m=>M[m][1]==="X"&&!(m==="トリック"&&x!=="とつげきチョッキ")))))||["オボンのみ","いのちのたま","きあいのタスキ","たべのこし"].find(x=>DB.ITEMS.includes(x)&&!used.includes(x))||"なし";
- const moves=[...mv];
+ if(!c.item&&!c.std&&(item==="こだわりスカーフ"||mainForm(sp)&&["きあいのタスキ","いのちのたま","たつじんのおび"].includes(item))) return makeSet(sp,{...c,item});   // 持ち物を決めていない時も、選んだ持ち物に合わせて能力ポイントを決める
+  const moves=[...mv];
  const abN=c.ability||(!form&&mv.includes("ねこだまし")&&u.ab.map(x=>x[0]).find(x=>x!=="サイコメイカー"))||(u.ab[0]||["なし"])[0],spare=[],same=m=>M[m][2]>0&&M[m][5]<=0&&!PIVOT.includes(m)&&moves.some(x=>M[x][0]===M[m][0]&&M[x][1]===M[m][1]&&M[x][2]>0&&M[x][5]<=0&&!PIVOT.includes(x));
  if(!c.std) for(const m of needMoves(sp,form,abN,item,k,moves)) if(moves.length<N) moves.push(m);
  const rare=(u.it.find(x=>x[0]===item)||[0,0])[1]<5;   // ふつうに使われている持ち物なら、使用率の技のままで合っている
