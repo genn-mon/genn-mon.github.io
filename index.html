@@ -4745,7 +4745,7 @@ function makeSet(sp,c={}){ const u=DB.U[sp],mv=(c.moves||[]).filter(Boolean),for
  if(form&&DB.MG[form].f!==sp) return null;
  const b=form?DB.MG[form].b:u.b,cat=m=>(M[m][2]>0||"weight" in M[m][6]||"heavy" in M[m][6])&&!FREECAT.includes(m)?M[m][1]:"X";
  let want=null; const p=mv.filter(m=>cat(m)==="P").length,s=mv.filter(m=>cat(m)==="S").length;
- if(p!==s) want=p>s?"P":"S"; else if(p) want="B"; else if(["こだわりハチマキ","ちからのハチマキ"].includes(c.item)) want="P"; else if(["こだわりメガネ","ものしりメガネ"].includes(c.item)) want="S"; const fk=formKind(sp,form),n1=NATURE[c.nature]||[null,null]; if(!want&&!c.ev&&!["A","C"].includes(n1[0])&&!["A","C"].includes(n1[1])) want=fk; if(!want&&!fk&&form&&Math.abs(b[1]-b[3])>=20) want=b[1]>b[3]?"P":"S";
+ if(p!==s) want=p>s?"P":"S"; else if(p) want="B"; else if(["こだわりハチマキ","ちからのハチマキ"].includes(c.item)) want="P"; else if(["こだわりメガネ","ものしりメガネ"].includes(c.item)) want="S"; const fk=formKind(sp,form),n1=NATURE[c.nature]||[null,null]; if(!want&&!c.ev&&!["A","C"].includes(n1[0])&&!["A","C"].includes(n1[1])) want=fk; const ap=form?b[1]*(HUGE[DB.MG[form].ab]||1):b[1]; if(!want&&!fk&&form&&Math.abs(ap-b[3])>=20) want=ap>b[3]?"P":"S";   // ちからもちのメガスターミーは、攻撃を2倍で見る
  const n0=NATURE[c.nature]||[null,null]; if(!want&&!c.ev){ if(n0[1]==="A"||n0[0]==="C") want="S"; if(n0[1]==="C"||n0[0]==="A") want="P" }
  const kind=e=>e[1]===e[3]?(b[1]>=b[3]?"P":"S"):e[1]>e[3]?"P":"S",evs=u.ev.map(x=>x[0]);
  let ev=c.ev||evs.find(e=>(!want||want==="B"||kind(e)===want)&&(c.item!=="こだわりスカーフ"||e[5]>=20)&&(!["こだわりハチマキ","こだわりメガネ"].includes(c.item)||Math.max(e[1],e[3])>=20))||(want==="S"?[2,0,0,32,0,32]:want==="P"?[2,32,0,0,0,32]:evs[0])||[2,32,0,0,0,32];
@@ -4818,6 +4818,8 @@ function yakeSets(sp,c={}){ const u=DB.U[sp],fixed=(c.moves||[]).filter(Boolean)
   const its=c.item?[c.item]:DB.YK.L[sp]===2?["とつげきチョッキ"]:["いのちのたま",k==="P"?"こだわりハチマキ":"こだわりメガネ","たつじんのおび",...DB.ITEMS.filter(x=>TYPE_BOOST_ITEM[x]&&u.t.includes(TYPE_BOOST_ITEM[x])&&mv.some(m=>M[m][0]===TYPE_BOOST_ITEM[x]))]; for(const x of its) if(DB.ITEMS.includes(x)) out.push(mk(x,mv)) } return out }
 function yakeDomain(c){ if(yakeNG(c)) return []; const has=(c.moves||[]).filter(Boolean),sps=c.sp?[c.sp]:[...new Set(Object.keys(DB.YK.L).map(n=>DB.MG[n]?DB.MG[n].f:n))],out={};
  for(const sp of sps){ const u=DB.U[sp]; if(has.some(m=>!u.l.includes(m)||!yMove(sp,m))||c.ability&&!u.xa.includes(c.ability)||c.item&&(DB.STONE[c.item]?!DB.YK.L[megaOf(sp,c.item)]||DB.MG[megaOf(sp,c.item)].f!==sp:!yItem(sp,c.item))) continue; for(const d of yakeSets(sp,c)) if(!c.type||d.types.includes(c.type)) out[setKey(d)]=d } return Object.values(out) }
+// 構築の種類に合わせて足す技が、そのメガの向きと逆の時（特攻のほうが高く、特殊型で使われるメガカイリューに しんそく など）は足さない。物理型のメガカイリューが出る、という利用者の報告から
+function offKind(sp,c,x,m){ const k=M[m][1]; if(!DB.STONE[x]||k==="X") return false; const g=DB.MG[megaOf(sp,x)],b=g.b,ap=b[1]*(HUGE[g.ab]||1); if(k==="P"?ap>=b[3]:b[3]>=ap) return false; const d=makeSet(sp,{...c,item:x}); return !!d&&!(k==="P"?d.ev[1]>d.ev[3]:d.ev[3]>d.ev[1]) }
 function domain(c,style){ if(style==="役割論理") return yakeDomain(c); const out={},add=d=>{ if(d&&d.moves.length&&((c.moves||[]).filter(Boolean).length>=4-(c.none||0)||d.moves.some(m=>M[m][1]!=="X"||m==="へんしん"))) out[setKey(d)]=d };
  const has=c.moves&&c.moves.some(Boolean),one=sp=>{ const u=DB.U[sp];
   if(c.item){ add(makeSet(sp,c)); return }
@@ -4825,7 +4827,7 @@ function domain(c,style){ if(style==="役割論理") return yakeDomain(c); const
   if(c.mega!==0) for(const x of st) add(makeSet(sp,{...c,item:x}));
   if(c.mega!==1){ for(const x of no) if(!(NOSTAT.includes(x)&&(c.moves||[]).some(m=>m&&M[m][1]==="X"&&!(m==="トリック"&&x!=="とつげきチョッキ")))) add(makeSet(sp,{...c,item:x})); if(!no.length) add(makeSet(sp,c)) }
   if(c.sp&&!Object.keys(out).length) add(makeSet(sp,c));
-  const f=STYLEMOVE[style],cm=(c.moves||[]).filter(Boolean); if(f&&cm.length<4-(c.none||0)) for(const [m,p] of u.mv) if(p>=(c.sp?10:15)&&!cm.includes(m)&&f(m)) { const ok=no.filter(x=>M[m][1]!=="X"||!NOSTAT.includes(x)).slice(0,2),L=[...(c.mega===1?[]:ok.length?ok:[undefined]),...(c.mega===0?[]:st.slice(0,1))]; for(const x of L) add(makeSet(sp,{...c,item:x,moves:[...cm,m]})) } };
+  const f=STYLEMOVE[style],cm=(c.moves||[]).filter(Boolean); if(f&&cm.length<4-(c.none||0)) for(const [m,p] of u.mv) if(p>=(c.sp?10:15)&&!cm.includes(m)&&f(m)) { const ok=no.filter(x=>M[m][1]!=="X"||!NOSTAT.includes(x)).slice(0,2),L=[...(c.mega===1?[]:ok.length?ok:[undefined]),...(c.mega===0?[]:st.slice(0,1))]; for(const x of L) if(!offKind(sp,c,x,m)) add(makeSet(sp,{...c,item:x,moves:[...cm,m]})) } };
  if(c.sp) one(c.sp); else for(const sp of c.type||has||c.ability||c.item?RANK:style==="受けループ"?RANK:RANK.slice(0,DB.info.auto)){ const u=DB.U[sp];
   if(c.type&&!u.t.includes(c.type)&&!Object.values(DB.MG).some(m=>m.f===sp&&m.t.includes(c.type))) continue;
   if(has&&!c.moves.every(m=>!m||u.l.includes(m))) continue;
