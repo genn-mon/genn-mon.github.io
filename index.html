@@ -5170,7 +5170,7 @@ const toSlot=d=>({sp:d.sp,item:X.stoneOf(d),nature:d.nature,ability:d.mega?d.ab0
 $("plans").onclick=async e=>{ const b=e.target.closest("button"); if(!b) return; const D=b.dataset;
  if(b.closest(".tn")) return TN&&tnClick(b,D);
  if(D.back&&!busy){ last=prev; prev=null; TN=null; show(); return $("out").scrollIntoView() }
- if(D.tn&&!busy){ const a=+D.tn,p=last.plans[a],box=$("tn"+a); if(TN&&TN.a!==a){ $("tn"+TN.a).hidden=true; TN=null } box.hidden=false; busy=true; b.disabled=true; try{ const r=await X.tuneFor(p,last.ctx,(f,m)=>box.textContent=`${m}… ${pc(f)}%`); TN={a,i:r.list[0]?.i||0,list:r.list,n:r.n,base:p.team.map(toSlot),W:p.team.map(toSlot)}; busy=false; tnDraw() }catch(x){ box.textContent=x.message } busy=false; b.disabled=false; return }
+ if(D.tn&&!busy){ const a=+D.tn,p=last.plans[a],box=$("tn"+a); if(TN&&TN.a!==a){ $("tn"+TN.a).hidden=true; $("tn"+TN.a).textContent=""; TN=null } box.hidden=false; busy=true; b.disabled=true; try{ const r=await X.tuneFor(p,last.ctx,(f,m)=>box.textContent=`${m}… ${pc(f)}%`); TN={a,i:r.list[0]?.i||0,list:r.list,n:r.n,base:p.team.map(toSlot),W:p.team.map(toSlot)}; busy=false; tnDraw() }catch(x){ box.textContent=x.message } busy=false; b.disabled=false; return }
  if(D.use){ if(busy) return; const m=S.slots.find(c=>c&&c.must); S.slots=last.plans[D.use].team.map(toSlot); if(m) S.slots.forEach(c=>{if(c.sp===m.sp) c.must=1}); draw(); scrollTo({top:0,behavior:"smooth"}) }
  if(D.im) return saveImage(+D.im,b);
  if(D.tx){ dl(new Blob(["\uFEFF"+X.savedText(last.plans[D.tx],svInfo(+D.tx))],{type:"text/plain;charset=utf-8"}),svName(+D.tx,"txt")); b.textContent="保存しました"; setTimeout(()=>b.textContent="文字で保存",2500); return }
