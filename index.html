@@ -90,7 +90,7 @@ dialog{border:3px solid var(--line);border-radius:16px;background:var(--pane);co
 <aside class="ad w" aria-label="広告"><small>広告</small><div><a href="https://px.a8.net/svt/ejp?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" rel="nofollow">
 <img border="0" width="300" height="250" alt="" src="https://www26.a8.net/svt/bgt?aid=261228879691&wid=001&eno=01&mid=s00000027222001004000&mc=1"></a>
 <img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX" alt=""></div></aside>
-<footer class="w"><p id="inf"></p><p>勝率はシミュの中での目安です。シミュは1手先までしか読まないので、実際の勝率とはちがいます。受けループや展開のように何手も先を考える構築は、勝率が低めに出ます。全部の組み合わせは試せないので「一番強いパーティ」ではなく「シミュのおすすめ」です。</p><p>役割の「崩し」は、よく見る受けポケモン20匹のうち7割以上を2発で倒せる型か、ちょうはつ・トリックなどで受けを止められる型に付きます。</p><p>「役割論理」で使うヤケモンは、<a href="https://w.atwiki.jp/yakuwarironri66/pages/2086.html" target="_blank" rel="noopener">役割論理専用wikiのヤケモン一覧（チャンピオンズ）</a>の2026-12-27版を参考にしています。技と持ち物の組み合わせは、決まりに合うものからシミュが選びます。</p><p>計算は全部この画面の中でしていて、入れた内容はどこにも送りません。</p><p>このページには広告があります。広告の会社が、Cookieなどを使って広告を出すことがあります。</p><p>アクセス数を知るために、Cloudflare Web Analytics を使っています。</p><p>個人が作った非公式のツールです。任天堂・株式会社ポケモンなどの公式とは関係ありません。</p><p>運営：<a href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener">ゲンミングch</a></p></footer>
+<footer class="w"><p id="inf"></p><p>勝率はシミュの中での目安です。シミュは1手先までしか読まないので、実際の勝率とはちがいます。受けループや展開のように何手も先を考える構築は、勝率が低めに出ます。全部の組み合わせは試せないので「一番強いパーティ」ではなく「シミュのおすすめ」です。</p><p>役割の「崩し」は、よく見る受けポケモン20匹のうち7割以上を2発で倒せる型か、ちょうはつ・トリック・ふきとばし・ほえる・のろい（ゴーストタイプ）などで受けを崩せる型に付きます。受けのポケモンが「崩し」を兼ねることもあります。</p><p>「役割論理」で使うヤケモンは、<a href="https://w.atwiki.jp/yakuwarironri66/pages/2086.html" target="_blank" rel="noopener">役割論理専用wikiのヤケモン一覧（チャンピオンズ）</a>の2026-12-27版を参考にしています。技と持ち物の組み合わせは、決まりに合うものからシミュが選びます。</p><p>計算は全部この画面の中でしていて、入れた内容はどこにも送りません。</p><p>このページには広告があります。広告の会社が、Cookieなどを使って広告を出すことがあります。</p><p>アクセス数を知るために、Cloudflare Web Analytics を使っています。</p><p>個人が作った非公式のツールです。任天堂・株式会社ポケモンなどの公式とは関係ありません。</p><p>運営：<a href="https://www.youtube.com/@genn_mon" target="_blank" rel="noopener">ゲンミングch</a></p></footer>
 <dialog id="ed" aria-labelledby="edh"><h2 id="edh" style="font-size:22px"></h2><div id="edb"></div></dialog>
 <dialog id="pk" aria-label="選ぶ"><input id="q" placeholder="名前でさがす（ひらがなでもOK）" autocomplete="off"><div id="ls"></div></dialog>
 <dialog id="imp" aria-labelledby="imh"><h2 id="imh" style="font-size:22px">テキストから読み込む</h2><p style="margin:8px 0">「文字で保存」のファイルを選ぶか、「文字でコピー」で出したテキストを貼ってください。今の6つの枠と入れかわります。</p><p style="margin:8px 0"><button id="imf">保存したファイルを選ぶ</button><input type="file" id="imfi" accept=".txt,text/plain" hidden></p><textarea class="url" id="imx" style="height:14em;font-size:16px" aria-label="パーティのテキスト"></textarea><p class="err" id="ime" role="alert" style="margin:6px 0"></p><div class="bar"><button id="imno">やめる</button><button class="go" id="imok">枠に入れる</button></div></dialog>
@@ -4837,13 +4837,13 @@ function rowsFor(mons){ const g=kinds().L.map(k=>guess(...k)),b=mega_battle(mons
 // ---- 表で速く探す
 const fastOf=d=>d.st.S*(d.item==="こだわりスカーフ"?1.5:1);
 const stopOf=d=>["こだわりスカーフ","きあいのタスキ"].includes(d.item)?d.item:["てんねん","ばけのかわ"].includes(d.ability)?d.ability:d.moves.find(m=>M[m][2]>0&&M[m][5]>0&&m!=="ねこだまし")||null;
-// 崩し：よくいる受けポケモンの多くを、一番効く技2発で倒せる。または、受けの動きを止める技を持つ
-const ROLES=["高速","崩し","物理受け","特殊受け","積み","起点作成"],STOPWALL=["ちょうはつ","トリック","すりかえ"],BRK=new Map(),HEAL=["たべのこし","くろいヘドロ"];
+// 崩し：よくいる受けポケモンの多くを、一番効く技2発で倒せる。または、受けの動きを止める・流す・削る技（のろい はゴーストが使う方）を持つ。受けのポケモンが兼ねてもよい（本人の考え 2026-12-29）
+const ROLES=["高速","崩し","物理受け","特殊受け","積み","起点作成"],STOPWALL=["ちょうはつ","トリック","すりかえ","ふきとばし","ほえる"],BRK=new Map(),HEAL=["たべのこし","くろいヘドロ"];
 let WALL=null; function walls(){ return WALL||(WALL=RANK.slice(0,DB.info.auto).map(n=>guess(n,false)).filter(d=>d.ev[0]>=20&&Math.max(d.st.A,d.st.C)<190&&(d.st.H*d.st.B>=24000||d.st.H*d.st.D>=24000)).slice(0,20)) }
 function breaks(d){ const k=setKey(d); let v=BRK.get(k); if(v!==undefined) return v; const W=walls(),b=mega_battle([d],W),a=b.T[0][0]; let n=0;
  for(const w of b.T[1]) if(d.moves.some(m=>{ const f=M[m][6]; if(M[m][1]==="X"||["charge","recharge","selfko","first","wind","fut","upper","focusp","lastres","belch","needter","snore","spit","fling","beat"].some(x=>x in f)) return false; const x=damage(b,a,w,m),sa=f.selfafter||{},k1=M[m][1]==="S"?"C":"A",dn=(sa[k1]||0)<0?2/(2-sa[k1]):1; return x*(1+dn)>=w.max*(HEAL.includes(w.item)?1.0625:1) })) n++;
  BRK.set(k,v=n/W.length); return v }
-const isBreaker=d=>d.moves.some(m=>STOPWALL.includes(m))||breaks(d)>=.7;
+const isBreaker=d=>d.moves.some(m=>STOPWALL.includes(m)||m==="のろい"&&d.types.includes("ゴースト"))||breaks(d)>=.7;
 function rolesOf(d){ const s=d.st,r=[]; if(fastOf(d)>=150) r.push("高速"); if(isBreaker(d)) r.push("崩し"); if(s.H*s.B>=24000&&Math.max(s.A,s.C)<190) r.push("物理受け"); if(s.H*s.D*(d.item==="とつげきチョッキ"?1.5:1)>=24000) r.push("特殊受け");
  if(d.moves.some(m=>M[m][1]==="X"&&M[m][6].self&&["A","C","S"].some(k=>(M[m][6].self[k]||0)>0)||m==="のろい"&&!d.types.includes("ゴースト"))) r.push("積み"); if(d.moves.some(m=>["ステルスロック","あくび","まきびし","どくびし","リフレクター","ひかりのかべ","オーロラベール"].includes(m))) r.push("起点作成"); return r }
 // ---- 物理・特殊のどちらで攻める型か、構築の種類ごとの役目
