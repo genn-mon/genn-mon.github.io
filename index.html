@@ -152,7 +152,7 @@ function decode(e){ const [name,ability,item,nature,ev,moves,mega,pre,bab]=e,s=m
 function megaOf(sp,st){ const m=DB.STONE[st]; if(!m||!sp||DB.MG[m].f===sp) return m; return Object.keys(DB.MG).find(k=>DB.MG[k].s===st&&DB.MG[k].f===sp)||m }
 function boot(data){ DB=data; M=MOVES=data.MOVES; PP=data.PP; _C=data.C; NATURE=data.NATURE; TYPE_BOOST_ITEM=data.TBI; W=data.W; CONF=data.CONF; RANK=data.RANK; for(const n in data.U) SP[n]=1; for(const m in data.MG) data.STONE=Object.assign(data.STONE||{},{[data.MG[m].s]:m}) }
 
-let CHOICE,MEGA_IN_BATTLE,MEGA_BOND_HP,RECKLESS,MOLD_IGNORED,STAT_KEYS,SPIKES,ANNOUNCE,INFIL,PALAFIN_HERO,AEGIS,PUNCH,PULSE,SLICE,CURE,RESIST_BERRY,BULLET,WIDE,WEATHER_ROCK,NOAB,ALLTYPE,FLING,PINCH,_QC,W0,W_DESC,TR_W,BOOST_W,YAWN_W,CURSE_UP,CURSE_W,BOOST_ITEMS,LEAD_MOVES;
+let CHOICE,MEGA_IN_BATTLE,MEGA_BOND_HP,RECKLESS,MOLD_IGNORED,STAT_KEYS,SPIKES,ANNOUNCE,EXIT,INFIL,PALAFIN_HERO,AEGIS,PUNCH,PULSE,SLICE,CURE,RESIST_BERRY,BULLET,WIDE,WEATHER_ROCK,NOAB,ALLTYPE,FLING,PINCH,_QC,W0,W_DESC,TR_W,BOOST_W,YAWN_W,CURSE_UP,CURSE_W,BOOST_ITEMS,LEAD_MOVES;
 CHOICE=["こだわりスカーフ","こだわりハチマキ","こだわりメガネ"];
 MEGA_IN_BATTLE=true;
 MEGA_BOND_HP=0.5;
@@ -161,6 +161,7 @@ MOLD_IGNORED=new Set(["マルチスケイル","ふゆう","もらいび","ばけ
 STAT_KEYS=["A","B","C","D","S"];
 SPIKES=[0,(1/8),(1/6),(1/4)];
 ANNOUNCE=new Set(["いかく","すなおこし","ひでり","ゆきふらし","あめふらし","グラスメイカー","サイコメイカー","プレッシャー","かたやぶり","きんちょうかん"]);
+EXIT=["ききかいひ","にげごし"];
 INFIL=["すじがねいり","すりぬけ"];
 PALAFIN_HERO=({["A"]:[70,160],["B"]:[72,97],["C"]:[53,106],["D"]:[62,87]});
 AEGIS=({["A"]:[50,140],["B"]:[140,50],["C"]:[50,140],["D"]:[140,50]});
@@ -3291,6 +3292,11 @@ class Battle{
    s.log(`  ${op.name} の だっしゅつボタン`);
    return "eject";
   }
+  if((op.alive() && $in(op.ab,EXIT) && $b(total) && !$b(to_sub) && !$in("dragtail",fx) && (((op.hp*2)<=op.max)&&(op.max<(hp_before*2))) && $b(s.bench((1-i))))){
+   op.ab_known=true;
+   s.log(`  ${op.name} の ${op.ab}`);
+   return "eject";
+  }
   if((op.alive() && (op.item==="レッドカード") && $b(total) && !$b(to_sub) && me.alive())){
    op.item="なし";
    op.item_known=true;
@@ -3324,7 +3330,16 @@ class Battle{
   }
   return [p,(speed(m,s)*($b(s.f.tr)?(-1):1)),(!$b(s.det)?s.rng.random():($eq(i,s.force_side)?0.4:0.6))];
  }
- do_turn(acts,chooser=null){const s=this;let i,m,order,x,y,mx_,my_,me,r,k,keep,$t31,$t32;
+ exits(i,hp0){const s=this;let m;
+  m=s.a(i);
+  if(!(m.alive() && (((m.hp*2)<=m.max)&&(m.max<(hp0*2))) && $b(s.bench(i)))){
+   return false;
+  }
+  m.ab_known=true;
+  s.log(`  ${m.name} の ${m.ab}`);
+  return true;
+ }
+ do_turn(acts,chooser=null){const s=this;let i,m,order,x,y,mx_,my_,me,hp0,r,k,keep,hps,$t31,$t32,$t33,$t34;
   s.turn=(s.turn+1);
   s.ej=null;
   s.plan=[...$i(acts)];
@@ -3370,10 +3385,17 @@ class Battle{
     s.moved[i]=true;
     continue;
    }
+   hp0=me.hp;
    r=s.use_move(i,acts[i][1]);
    s.moved[i]=true;
+   if(((r==null) && $in(me.ab,EXIT) && (s.a(i)===me) && $in(acts[i][1],M) && (M[acts[i][1]][1]!=="X") && $b(s.exits(i,hp0)))){
+    k=(($b($t31=chooser)?$t31:best_in))(s,i);
+    if((k!=null)){
+     s.enter(i,k);
+    }
+   }
    if((r==="eject")){
-    k=(($b($t31=chooser)?$t31:best_in))(s,(1-i));
+    k=(($b($t32=chooser)?$t32:best_in))(s,(1-i));
     if((k!=null)){
      s.enter((1-i),k);
      s.ej=(1-i);
@@ -3382,7 +3404,7 @@ class Battle{
    if(["pivot","baton"].includes(r)){
     s.stat["pivot"][i]=(s.stat["pivot"][i]+1);
     s._baton=((r==="baton")?$dict(me.boost):null);
-    k=(($b($t32=chooser)?$t32:best_in))(s,i);
+    k=(($b($t33=chooser)?$t33:best_in))(s,i);
     s._baton=null;
     if((k!=null)){
      keep=((r==="baton")?[$dict(me.boost),me.sub]:null);
@@ -3396,14 +3418,25 @@ class Battle{
     break;
    }
   }
+  hps=[s.a(0).hp,s.a(1).hp];
   s.end_turn();
+  if(!s.over()){
+   for(i of [0,1]){
+    if(($in(s.a(i).ab,EXIT) && $b(s.exits(i,hps[i])))){
+     k=(($b($t34=chooser)?$t34:best_in))(s,i);
+     if((k!=null)){
+      s.enter(i,k);
+     }
+    }
+   }
+  }
   for(i of [0,1]){
    if(!s.a(i).alive()){
     s.log(`  [${"AB"[i]}] ${s.a(i).name} は倒れた`);
    }
   }
  }
- end_turn(){const s=this;let f,i,m,side,mg,dd,o,ks,up,dn,k,v,j,sd,$t33;
+ end_turn(){const s=this;let f,i,m,side,mg,dd,o,ks,up,dn,k,v,j,sd,$t35;
   f=s.f;
   for(i of $sorted([0,1],((i)=>((-speed(s.a(i),s)))))){
    m=s.a(i);
@@ -3497,7 +3530,7 @@ class Battle{
    }
    if(((m.ab==="ムラっけ") && m.alive())){
     ks=[...$i(m.boost)];
-    up=s.rng.choice(($b($t33=(()=>{const $r=[];for(const k of $i(ks)){if(!(m.boost[k]<6))continue;$r.push(k);}return $r})())?$t33:ks));
+    up=s.rng.choice(($b($t35=(()=>{const $r=[];for(const k of $i(ks)){if(!(m.boost[k]<6))continue;$r.push(k);}return $r})())?$t35:ks));
     dn=s.rng.choice((()=>{const $r=[];for(const k of $i(ks)){if(!!$eq(k,up))continue;$r.push(k);}return $r})());
     s.boost(m,({[up]:2}));
     s.boost(m,({[dn]:(-1)}));
@@ -3703,7 +3736,7 @@ function passive(b,m){let f,p;
 function heal_move(m){
  return (()=>{const $r=[];for(const x of $i(m.moves)){if(!($in("heal",M[x][6]) || $in("rest",M[x][6])))continue;$r.push(x);}return $r})();
 }
-function uproar_on(b){let $t34,$t35;
+function uproar_on(b){let $t36,$t37;
  return (()=>{for(const x of [b.a(0),b.a(1)]){if((x.alive() && $b(x.rampage) && $b(x.ramp_mv) && $in("uproar",M[x.ramp_mv][6])))return true;}return false})();
 }
 function sleepable(b,y){
@@ -3803,7 +3836,7 @@ function wp_turns(b,me,op,ta,to,hp,d,first){let mv,k,c,left;
  left=(hp-(k*d));
  return ((left<=0)?ta:Math.min(ta,(k+Math.ceil((left/((d*bm(Math.min(6,(me.boost[c]+2))))/bm(me.boost[c])))))));
 }
-function outcome(b,a,o,sa=null,so=null){let olda,oldo,ca,co,da0,pa0,do0,po0,ahp,ohp,v,da,pa,do_,po,sx,sy,hold_a,hold_o,sa_,so_,first,ta,to,t0,taken,$t36,$t37;
+function outcome(b,a,o,sa=null,so=null){let olda,oldo,ca,co,da0,pa0,do0,po0,ahp,ohp,v,da,pa,do_,po,sx,sy,hold_a,hold_o,sa_,so_,first,ta,to,t0,taken,$t38,$t39;
  [olda,oldo]=[$dict(a.boost),$dict(o.boost)];
  [ca,co]=[((sa==="のろい")&&$in("ゴースト",a.types)),((so==="のろい")&&$in("ゴースト",o.types))];
  if(($b(sa) && !$b(ca))){
@@ -3869,8 +3902,8 @@ function outcome(b,a,o,sa=null,so=null){let olda,oldo,ca,co,da0,pa0,do0,po0,ahp,
    if($b(co)){
     do_=(do_+(a.max/4));
    }
-   hold_a=($b($t36=heal_move(a))?(!$b(a.healblock)&&(!$b(a.taunt)&&((0<do_)&&(do_<(a.max*(($b(co) || $b(a.cursed))?0.25:0.4)))))):$t36);
-   hold_o=($b($t37=heal_move(o))?(!$b(o.healblock)&&(!$b(o.taunt)&&((0<da)&&(da<(o.max*(($b(ca) || $b(o.cursed))?0.25:0.4)))))):$t37);
+   hold_a=($b($t38=heal_move(a))?(!$b(a.healblock)&&(!$b(a.taunt)&&((0<do_)&&(do_<(a.max*(($b(co) || $b(a.cursed))?0.25:0.4)))))):$t38);
+   hold_o=($b($t39=heal_move(o))?(!$b(o.healblock)&&(!$b(o.taunt)&&((0<da)&&(da<(o.max*(($b(ca) || $b(o.cursed))?0.25:0.4)))))):$t39);
    if($b(hold_a)){
     da=(da*0.5);
    }
@@ -3940,6 +3973,12 @@ function outcome(b,a,o,sa=null,so=null){let olda,oldo,ca,co,da0,pa0,do0,po0,ahp,
    }
   }
  }
+ if(((v>0) && (v<0.5) && $in(a.ab,EXIT) && ((a.hp*2)>a.max) && $b(b.bench(b.side_of(a))))){
+  v=(v*0.3);
+ }
+ if(((v<0) && (v>(-0.5)) && $in(o.ab,EXIT) && ((o.hp*2)>o.max) && $b(b.bench(b.side_of(o))))){
+  v=(v*0.3);
+ }
  [a.boost,o.boost]=[olda,oldo];
  return v;
 }
@@ -3950,7 +3989,7 @@ function qv(b,a,o){let k,r,sa_l,so_l;
  if(!o.alive()){
   return 1;
  }
- k=[_key(a),_key(o),b.f.weather,(b.f.terrain>1),b.f.tkind,(b.f.side[b.side_of(a)].refl>0),(b.f.side[b.side_of(a)].ls>0),(b.f.side[b.side_of(a)].veil>0),(b.f.side[b.side_of(o)].refl>0),(b.f.side[b.side_of(o)].ls>0),(b.f.side[b.side_of(o)].veil>0),(b.f.tr>0),(b.f.wonder>0),(b.f.grav>0),(b.f.side[b.side_of(a)].tw>0),(b.f.side[b.side_of(o)].tw>0)];
+ k=[_key(a),_key(o),b.f.weather,(b.f.terrain>1),b.f.tkind,(b.f.side[b.side_of(a)].refl>0),(b.f.side[b.side_of(a)].ls>0),(b.f.side[b.side_of(a)].veil>0),(b.f.side[b.side_of(o)].refl>0),(b.f.side[b.side_of(o)].ls>0),(b.f.side[b.side_of(o)].veil>0),($in(a.ab,EXIT)&&($len(b.bench(b.side_of(a)))>0)),($in(o.ab,EXIT)&&($len(b.bench(b.side_of(o)))>0)),(b.f.tr>0),(b.f.wonder>0),(b.f.grav>0),(b.f.side[b.side_of(a)].tw>0),(b.f.side[b.side_of(o)].tw>0)];
  r=(_QC.get($k=k.join())??null);
  if((r!=null)){
   return r;
@@ -4050,7 +4089,7 @@ function simple_switch(b,i,margin=0.25){let me,op,bn,cur,best,bv,thr,k,c,hit_in,
  }
  return best;
 }
-function simple_move(b,i){let me,op,legal,raw_slower,slower,thr,atk,ba,mv,fx,$t38;
+function simple_move(b,i){let me,op,legal,raw_slower,slower,thr,atk,ba,mv,fx,$t40;
  me=b.a(i);
  op=b.a((1-i));
  legal=(()=>{const $r=[];for(const a of $i(b.legal(i))){if(!(a[0]==="move"))continue;$r.push(a[1]);}return $r})();
@@ -4113,7 +4152,7 @@ function simple_move(b,i){let me,op,legal,raw_slower,slower,thr,atk,ba,mv,fx,$t3
    }
   }
  }
- return ($b($t38=ba)?$t38:legal[0]);
+ return ($b($t40=ba)?$t40:legal[0]);
 }
 function simple_action(b,i){let leg,sw;
  leg=b.legal(i);
@@ -4126,7 +4165,7 @@ function simple_action(b,i){let leg,sw;
  }
  return ["move",simple_move(b,i)];
 }
-function evaluate(b,i){let my,op,w,hb,v,ma,oa,m,side,sgn,mons,act,m_,sg,side_i,stuck,loss,sd,$t42;
+function evaluate(b,i){let my,op,w,hb,v,ma,oa,m,side,sgn,mons,act,m_,sg,side_i,stuck,loss,sd,$t44;
  my=(()=>{const $r=[];for(const m of $i(b.T[i])){if(!m.alive())continue;$r.push(m);}return $r})();
  op=(()=>{const $r=[];for(const m of $i(b.T[(1-i)])){if(!m.alive())continue;$r.push(m);}return $r})();
  if(!$b(op)){
@@ -4142,7 +4181,7 @@ function evaluate(b,i){let my,op,w,hb,v,ma,oa,m,side,sgn,mons,act,m_,sg,side_i,s
  oa=(b.a((1-i)).alive()?b.a((1-i)):b.T[(1-i)][best_in(b,(1-i))]);
  m=qv(b,ma,oa);
  v=(v+(w["mu"]*(((0.4*m)+(0.3*Math.max(m,alt(b,i,ma,oa))))+(0.3*Math.min(m,(-alt(b,(1-i),oa,ma)))))));
- for(const $t39 of [[b.f.side[(1-i)],1,op],[b.f.side[i],(-1),my]]){[side,sgn,mons]=$t39;
+ for(const $t41 of [[b.f.side[(1-i)],1,op],[b.f.side[i],(-1),my]]){[side,sgn,mons]=$t41;
   act=((sgn===1)?oa:ma);
   for(m of $i(mons)){
    if((m===act)){
@@ -4174,18 +4213,18 @@ function evaluate(b,i){let my,op,w,hb,v,ma,oa,m,side,sgn,mons,act,m_,sg,side_i,s
    }
   }
  }
- for(const $t40 of [[b.f.side[i],1],[b.f.side[(1-i)],(-1)]]){[side,sgn]=$t40;
+ for(const $t42 of [[b.f.side[i],1],[b.f.side[(1-i)],(-1)]]){[side,sgn]=$t42;
   v=(v+((sgn*w["screen"])*($add(side.refl,side.ls)+(side.veil*1.5))));
  }
- for(const $t41 of [[ma,1],[oa,(-1)]]){[m_,sg]=$t41;
+ for(const $t43 of [[ma,1],[oa,(-1)]]){[m_,sg]=$t43;
   if($b(m_.perish)){
    side_i=((sg===1)?i:(1-i));
-   stuck=($b($t42=b.trapped(side_i))?$t42:!$b(b.bench(side_i)));
+   stuck=($b($t44=b.trapped(side_i))?$t44:!$b(b.bench(side_i)));
    loss=($b(stuck)?(0.35+(0.65*m_.frac())):((0.05*(()=>{let $r=0;for(const x of Object.values(m_.boost)){if(!(x>0))continue;$r+=x;}return $r})())+0.04));
    v=(v-((sg*loss)*((m_.perish===1)?1.5:((m_.perish===2)?1.0:0.6))));
   }
  }
- for(const $t43 of [[i,1],[(1-i),(-1)]]){[side_i,sg]=$t43;
+ for(const $t45 of [[i,1],[(1-i),(-1)]]){[side_i,sg]=$t45;
   sd=b.f.side[side_i];
   m_=((sg===1)?ma:oa);
   if(($b(sd.fut) && $b(sd.fut_m) && m_.alive())){
@@ -4337,7 +4376,7 @@ function decide(b,i){let leg,cfg,o,pred,scen,p,vals,act,tot,oact,branches,mv,a,p
    continue;
   }
   tot=0;
-  for(const $t44 of $i(scen)){[p,oact]=$t44;
+  for(const $t46 of $i(scen)){[p,oact]=$t46;
    if((p<=0)){
     continue;
    }
@@ -4352,7 +4391,7 @@ function decide(b,i){let leg,cfg,o,pred,scen,p,vals,act,tot,oact,branches,mv,a,p
      }
     }
    }
-   for(const $t45 of $i(branches)){[q,fh]=$t45;
+   for(const $t47 of $i(branches)){[q,fh]=$t47;
     c=b.clone();
     c.force_hit=fh;
     c.force_side=i;
@@ -4423,7 +4462,7 @@ function battle(teamA,teamB,rng,cfg=null,viewer=null,preview=null){let b,see,act
   }
   b.do_turn(acts,choose);
   ks=(()=>{const $r={};for(const i of [0,1]){if(!(!b.a(i).alive() && (()=>{for(const m of $i(b.T[i])){if(m.alive())return true;}return false})()))continue;$r[i]=choose(b,i);}return $r})();
-  for(const $t46 of $items(ks)){[i,k]=$t46;
+  for(const $t48 of $items(ks)){[i,k]=$t48;
    if((k!=null)){
     b.enter(i,k);
    }
@@ -4459,7 +4498,7 @@ function guess_sel(b,i){let o,names,mine;
  }
  return b.gsel[i];
 }
-function _disguise(vm,real){let bd,g,gm,blade,known,$t47;
+function _disguise(vm,real){let bd,g,gm,blade,known,$t49;
  bd=$get(real.d,"base");
  if(($b($ga(real,"premega",false)) && $b(bd) && $in(bd["name"],SP))){
   g=guess(bd["name"],false);
@@ -4474,7 +4513,7 @@ function _disguise(vm,real){let bd,g,gm,blade,known,$t47;
  vm.st=(($b(blade) && $b(gm.blade_st))?gm.blade_st:gm.st);
  vm.max=vm.st["H"];
  if(((real.hero_st!=null) && (real.shield_st===real.hero_st) && $b(gm.hero_st))){
-  $t47=gm.hero_st;vm.st=$t47;vm.shield_st=$t47;
+  $t49=gm.hero_st;vm.st=$t49;vm.shield_st=$t49;
  }
  vm.hp=(!real.alive()?0:Math.max(1,$round(((real.hp/real.max)*vm.max))));
  known=[...$i(real.seen)];
@@ -4509,7 +4548,7 @@ function view(b,i){let o,v,seen,mega_seen,fill,nm,mg,k,m,fake,fm,g;
  seen=(()=>{const $r=new Set();for(const m of $i(b.T[o])){if(!($b(m.revealed) && !$b($ga(m,"illu_on",false))))continue;$r.add(m.name);}return $r})();
  mega_seen=(()=>{for(const m of $i(b.T[o])){if(!$b(m.revealed))continue;if($b($get(m.d,"mega")))return true;}return false})();
  fill=[];
- for(const $t48 of $i(guess_sel(b,i))){[nm,mg]=$t48;
+ for(const $t50 of $i(guess_sel(b,i))){[nm,mg]=$t50;
   if(($in(nm,seen) || ($b(mg) && $b(mega_seen)))){
    continue;
   }
@@ -4518,7 +4557,7 @@ function view(b,i){let o,v,seen,mega_seen,fill,nm,mg,k,m,fake,fm,g;
   }
   fill.push([nm,mg]);
  }
- for(const $t49 of $enumerate(b.T[o])){[k,m]=$t49;
+ for(const $t51 of $enumerate(b.T[o])){[k,m]=$t51;
   if(($b(m.revealed) && $b($ga(m,"illu_on",false)))){
    fake=$next((()=>{const $r=[];for(const x of $reversed(b.T[o])){if(!((x!==m) && x.alive()))continue;$r.push(x);}return $r})(),null);
    if((fake!=null)){
@@ -4547,7 +4586,7 @@ function view(b,i){let o,v,seen,mega_seen,fill,nm,mg,k,m,fake,fm,g;
 BOOST_ITEMS=$or(new Set($i(CHOICE)),new Set(["いのちのたま","たつじんのおび"]));
 function infer(v,b,i){let o,k,m,vm,base,top,st0,sv,stv,sp,bs,par,it,slow,mv,kt,frac,ba,bt,tg,sa,st,mx;
  o=(1-i);
- for(const $t50 of $enumerate(b.T[o])){[k,m]=$t50;
+ for(const $t52 of $enumerate(b.T[o])){[k,m]=$t52;
   if((!$b(m.revealed) || $b(m.item_known) || $b($ga(m,"illu_on",false)))){
    continue;
   }
@@ -4563,7 +4602,7 @@ function infer(v,b,i){let o,k,m,vm,base,top,st0,sv,stv,sp,bs,par,it,slow,mv,kt,f
   st0=vm.st;
   if(($b(m.obs_fast) && (vm.item!=="こだわりスカーフ"))){
    [sv,stv]=[vm.boost["S"],vm.status];
-   for(const $t51 of $i(m.obs_fast)){[sp,bs,par]=$t51;
+   for(const $t53 of $i(m.obs_fast)){[sp,bs,par]=$t53;
     vm.boost["S"]=bs;
     vm.status=($b(par)?"par":null);
     it=vm.item;
@@ -4582,7 +4621,7 @@ function infer(v,b,i){let o,k,m,vm,base,top,st0,sv,stv,sp,bs,par,it,slow,mv,kt,f
    }
   }
   if(($b(m.obs_dmg) && !$in(vm.item,BOOST_ITEMS))){
-   for(const $t52 of $i(m.obs_dmg)){[mv,kt,frac,ba,bt]=$t52;
+   for(const $t54 of $i(m.obs_dmg)){[mv,kt,frac,ba,bt]=$t54;
     if((!$in(mv,M) || !$in(mv,vm.moves))){
      continue;
     }
@@ -4632,16 +4671,16 @@ function mega_battle(mine,opp){let keep,b,t,m,x;
 function matrix(mine,opp){let b,mx,i,a,j,o;
  b=mega_battle(mine,opp);
  mx=({});
- for(const $t53 of $enumerate(b.T[0])){[i,a]=$t53;
-  for(const $t54 of $enumerate(b.T[1])){[j,o]=$t54;
+ for(const $t55 of $enumerate(b.T[0])){[i,a]=$t55;
+  for(const $t56 of $enumerate(b.T[1])){[j,o]=$t56;
    mx[[i,j]]=qv(b,a,o);
   }
  }
  return mx;
 }
-function pick3(mx,n_me,n_op,me_side,must=[],megas=[],names=null,w=null){let best,k_th,thr,S,sc,j,vals,rk,$t55;
+function pick3(mx,n_me,n_op,me_side,must=[],megas=[],names=null,w=null){let best,k_th,thr,S,sc,j,vals,rk,$t57;
  best=null;
- k_th=$get(($b($t55=w)?$t55:({})),"sel_threat",0);
+ k_th=$get(($b($t57=w)?$t57:({})),"sel_threat",0);
  thr=(()=>{const $r=[];for(const j of $range(n_op)){$r.push((1+(k_th*Math.max(0,((-(()=>{let $r=0;for(const x of $range(n_me)){$r+=((me_side===0)?mx[[x,j]]:(-mx[[j,x]]));}return $r})())/n_me)))));}return $r})();
  for(S of $comb($range(n_me),3)){
   if((()=>{for(const m of $i(must)){if(!$in(m,S))return true;}return false})()){
@@ -4679,11 +4718,11 @@ function lead_of(mx,S,opp6,me_side,team=null){let ws,wl;
  }
  return $max($i(S),v);
 }
-function one(args){let k,teams,opp,cfgd,must,lead_fix,rng,out,t_i,mine,cfg,hide,mxA,mxB,megas_m,megas_o,mu,ws,S,O,lm,lo,fx,r2,lr,they,we,lo2,lm2,prev,win,b,$t57;
+function one(args){let k,teams,opp,cfgd,must,lead_fix,rng,out,t_i,mine,cfg,hide,mxA,mxB,megas_m,megas_o,mu,ws,S,O,lm,lo,fx,r2,lr,they,we,lo2,lm2,prev,win,b,$t59;
  [k,teams,opp,cfgd,must,lead_fix]=args;
  rng=new $Rng((10000+k));
  out=[];
- for(const $t56 of $enumerate(teams)){[t_i,mine]=$t56;
+ for(const $t58 of $enumerate(teams)){[t_i,mine]=$t58;
   cfg=new Cfg({...cfgd});
   hide=!$b($get(cfgd,"all_known"));
   mxA=($b(hide)?matrix(mine,(()=>{const $r=[];for(const d of $i(opp)){$r.push(guess(d["name"],d["mega"]));}return $r})()):matrix(mine,opp));
@@ -4691,7 +4730,7 @@ function one(args){let k,teams,opp,cfgd,must,lead_fix,rng,out,t_i,mine,cfg,hide,
   megas_m=(()=>{const $r=[];for(const [i,d] of $enumerate(mine)){if(!($b(d["mega"]) && ($get(d,"mega_when")!=="bond")))continue;$r.push(i);}return $r})();
   megas_o=(()=>{const $r=[];for(const [i,d] of $enumerate(opp)){if(!$b(d["mega"]))continue;$r.push(i);}return $r})();
   mu=(()=>{const $r=[];for(const [i,d] of $enumerate(mine)){if(!$in(d["name"],must))continue;$r.push(i);}return $r})();
-  ws=($b($t57=$get(cfgd,"w"))?$t57:[W,W]);
+  ws=($b($t59=$get(cfgd,"w"))?$t59:[W,W]);
   S=pick3(mxA,$len(mine),$len(opp),0,mu,megas_m,undefined,ws[0]);
   O=pick3(mxB,$len(opp),$len(mine),1,[],megas_o,(()=>{const $r=[];for(const d of $i(opp)){$r.push(d["name"]);}return $r})(),ws[1]);
   lm=lead_of(mxA,S,$range($len(opp)),0);
@@ -4748,7 +4787,8 @@ function makeSet(sp,c={}){ const u=DB.U[sp],mv=(c.moves||[]).filter(Boolean),for
  if(p!==s) want=p>s?"P":"S"; else if(p) want="B"; else if(["こだわりハチマキ","ちからのハチマキ"].includes(c.item)) want="P"; else if(["こだわりメガネ","ものしりメガネ"].includes(c.item)) want="S"; const fk=formKind(sp,form),n1=NATURE[c.nature]||[null,null]; if(!want&&!c.ev&&!["A","C"].includes(n1[0])&&!["A","C"].includes(n1[1])) want=fk; const ap=form?b[1]*(HUGE[DB.MG[form].ab]||1):b[1]; if(!want&&!fk&&form&&Math.abs(ap-b[3])>=20) want=ap>b[3]?"P":"S";   // ちからもちのメガスターミーは、攻撃を2倍で見る
  const n0=NATURE[c.nature]||[null,null]; if(!want&&!c.ev){ if(n0[1]==="A"||n0[0]==="C") want="S"; if(n0[1]==="C"||n0[0]==="A") want="P" }
  const kind=e=>e[1]===e[3]?(b[1]>=b[3]?"P":"S"):e[1]>e[3]?"P":"S",evs=u.ev.map(x=>x[0]);
- let ev=c.ev||evs.find(e=>(!want||want==="B"||kind(e)===want)&&(c.item!=="こだわりスカーフ"||e[5]>=20)&&(!["こだわりハチマキ","こだわりメガネ"].includes(c.item)||Math.max(e[1],e[3])>=20))||(want==="S"?[2,0,0,32,0,32]:want==="P"?[2,32,0,0,0,32]:evs[0])||[2,32,0,0,0,32];
+ const lead=c.item&&!form&&!c.std&&(!want||want==="B")&&(c.item==="こだわりスカーフ")&&evs[0]?kind(evs[0]):want,atkIt=!c.std&&mainForm(sp)&&!form&&["きあいのタスキ","いのちのたま","たつじんのおび","こだわりスカーフ"].includes(c.item);   // メガで使われるポケモンに、攻めの持ち物を持たせる時は、攻めに振った物を選ぶ
+ let ev=c.ev||evs.find(e=>(!want||want==="B"||kind(e)===want)&&(c.item!=="こだわりスカーフ"||e[5]>=20)&&(!["こだわりハチマキ","こだわりメガネ"].includes(c.item)||Math.max(e[1],e[3])>=20)&&(!atkIt||Math.max(e[1],e[3])>=20&&(c.item!=="きあいのタスキ"||e[0]<20)))||(lead==="S"||!lead&&atkIt&&kind(evs[0]||[0,0,0,0,0,0])==="S"?[2,0,0,32,0,32]:lead==="P"||!lead&&atkIt?[2,32,0,0,0,32]:evs[0])||[2,32,0,0,0,32];
  // 決めた技が、攻撃1つ以下と変化技3つ以上（能力を上げる技なし）なら、攻めに32振っても生きない。使用率に耐久の振り方があればそれ、無ければHPと、素早さか守りに振る（2026-12-29 利用者の のろい・みがわり・いたみわけ のミミッキュ）
  const tank=!c.ev&&mv.length>=3&&mv.filter(m=>M[m][1]==="X").length>=3&&!CH.includes(c.item)&&!mv.some(m=>{ const z=M[m][1]==="X"&&M[m][6].self; return z&&(z.A>0||z.C>0)||m==="のろい"&&!(form?DB.MG[form].t:u.t).includes("ゴースト") }); if(tank) ev=evs.find(e=>Math.max(e[1],e[3])<12)||(b[5]>=90?[32,0,2,0,0,32]:b[2]>=b[4]?[32,0,32,0,2,0]:[32,0,2,0,32,0]);
  const k=want==="B"?"B":ev[1]===ev[3]?(want||kind(ev)):kind(ev),bad=k==="P"?"A":k==="S"?"C":"";
@@ -4820,14 +4860,16 @@ function yakeDomain(c){ if(yakeNG(c)) return []; const has=(c.moves||[]).filter(
  for(const sp of sps){ const u=DB.U[sp]; if(has.some(m=>!u.l.includes(m)||!yMove(sp,m))||c.ability&&!u.xa.includes(c.ability)||c.item&&(DB.STONE[c.item]?!DB.YK.L[megaOf(sp,c.item)]||DB.MG[megaOf(sp,c.item)].f!==sp:!yItem(sp,c.item))) continue; for(const d of yakeSets(sp,c)) if(!c.type||d.types.includes(c.type)) out[setKey(d)]=d } return Object.values(out) }
 // 構築の種類に合わせて足す技が、そのメガの向きと逆の時（特攻のほうが高く、特殊型で使われるメガカイリューに しんそく など）は足さない。物理型のメガカイリューが出る、という利用者の報告から
 function offKind(sp,c,x,m){ const k=M[m][1]; if(!DB.STONE[x]||k==="X") return false; const g=DB.MG[megaOf(sp,x)],b=g.b,ap=b[1]*(HUGE[g.ab]||1); if(k==="P"?ap>=b[3]:b[3]>=ap) return false; const d=makeSet(sp,{...c,item:x}); return !!d&&!(k==="P"?d.ev[1]>d.ev[3]:d.ev[3]>d.ev[1]) }
+// ほとんどがメガで使われるポケモンの、メガしない型で、持ち物も5%未満の物（チョッキのグソクムシャ、スカーフのフラエッテなど）。技も能力ポイントもメガの人のデータなので、ポケモンを決めていない枠では使わない（2026-12-29 利用者の感想から）
+function oddItem(sp,d){ const L=DB.U[sp].it; return !d.mega&&L.reduce((a,x)=>a+(DB.STONE[x[0]]?x[1]:0),0)>=50&&(L.find(x=>x[0]===d.item)||[0,0])[1]<5 }
 function domain(c,style){ if(style==="役割論理") return yakeDomain(c); const out={},add=d=>{ if(d&&d.moves.length&&((c.moves||[]).filter(Boolean).length>=4-(c.none||0)||d.moves.some(m=>M[m][1]!=="X"||m==="へんしん"))) out[setKey(d)]=d };
  const has=c.moves&&c.moves.some(Boolean),one=sp=>{ const u=DB.U[sp];
   if(c.item){ add(makeSet(sp,c)); return }
   let its=u.it.filter(x=>x[1]>=(c.sp?5:10)).map(x=>x[0]),st=its.filter(x=>DB.STONE[x]&&(c.sp||u.it.find(y=>y[0]===x)[1]>=20)),no=its.filter(x=>!DB.STONE[x]&&!(CH.includes(x)&&(c.moves||[]).includes("とっておき"))).slice(0,c.sp?4:3);   // とっておき は、ほかの技も出さないと使えない
   if(c.mega!==0) for(const x of st) add(makeSet(sp,{...c,item:x}));
-  if(c.mega!==1){ for(const x of no) if(!(NOSTAT.includes(x)&&(c.moves||[]).some(m=>m&&M[m][1]==="X"&&!(m==="トリック"&&x!=="とつげきチョッキ")))) add(makeSet(sp,{...c,item:x})); if(!no.length) add(makeSet(sp,c)) }
+  if(c.mega!==1){ for(const x of no) if(!(NOSTAT.includes(x)&&(c.moves||[]).some(m=>m&&M[m][1]==="X"&&!(m==="トリック"&&x!=="とつげきチョッキ")))) add(makeSet(sp,{...c,item:x})); if(!no.length){ const d=makeSet(sp,c); if(c.sp||!d||!oddItem(sp,d)) add(d) } }
   if(c.sp&&!Object.keys(out).length) add(makeSet(sp,c));
-  const f=STYLEMOVE[style],cm=(c.moves||[]).filter(Boolean); if(f&&cm.length<4-(c.none||0)) for(const [m,p] of u.mv) if(p>=(c.sp?10:15)&&!cm.includes(m)&&f(m)) { const ok=no.filter(x=>M[m][1]!=="X"||!NOSTAT.includes(x)).slice(0,2),L=[...(c.mega===1?[]:ok.length?ok:[undefined]),...(c.mega===0?[]:st.slice(0,1))]; for(const x of L) if(!offKind(sp,c,x,m)) add(makeSet(sp,{...c,item:x,moves:[...cm,m]})) } };
+  const f=STYLEMOVE[style],cm=(c.moves||[]).filter(Boolean); if(f&&cm.length<4-(c.none||0)) for(const [m,p] of u.mv) if(p>=(c.sp?10:15)&&!cm.includes(m)&&f(m)) { const ok=no.filter(x=>M[m][1]!=="X"||!NOSTAT.includes(x)).slice(0,2),L=[...(c.mega===1?[]:ok.length?ok:[undefined]),...(c.mega===0?[]:st.slice(0,1))]; for(const x of L) if(!offKind(sp,c,x,m)){ const d=makeSet(sp,{...c,item:x,moves:[...cm,m]}); if(c.sp||!d||!oddItem(sp,d)) add(d) } } };
  if(c.sp) one(c.sp); else for(const sp of c.type||has||c.ability||c.item?RANK:style==="受けループ"?RANK:RANK.slice(0,DB.info.auto)){ const u=DB.U[sp];
   if(c.type&&!u.t.includes(c.type)&&!Object.values(DB.MG).some(m=>m.f===sp&&m.t.includes(c.type))) continue;
   if(has&&!c.moves.every(m=>!m||u.l.includes(m))) continue;
@@ -4921,7 +4963,7 @@ const split=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n)
 function openDom(c,style,ban,only,mega){ c=c||{}; if(c.sp) return domain(c,style); if(!only||!only.length){ const no=new Set(ban||[]); return domain(c,style).filter(d=>!no.has(d.sp)) }
  const out={}; for(const sp of only){ const u=DB.U[sp]; if((c.moves||[]).some(m=>m&&!u.l.includes(m))||c.ability&&!u.xa.includes(c.ability)||c.item&&DB.STONE[c.item]&&DB.MG[megaOf(sp,c.item)].f!==sp) continue; const L=domain({...c,sp},style);
   if(style!=="役割論理"&&!c.item){ if(mega) for(const g of Object.values(DB.MG)) if(g.f===sp) L.push(makeSet(sp,{...c,item:g.s})); if(only.length<=8) for(let k=0;k<2;k++) L.push(makeSet(sp,{...c,avoid:L.filter(d=>d&&!d.mega).map(d=>d.item)})) }   // 数が少ない時は、持ち物がぶつからないように型をふやす
-  for(const d of L) if(d&&d.moves.length&&(!c.type||d.types.includes(c.type))) out[setKey(d)]=d } return Object.values(out) }
+  for(const d of L) if(d&&d.moves.length&&(!c.type||d.types.includes(c.type))) out[setKey(d)]=d } const R=Object.values(out),ok=R.filter(d=>style==="役割論理"||!oddItem(d.sp,d)); return new Set(ok.filter(d=>!d.mega).map(d=>famOf(d.sp))).size>=8?ok:R }   // メガしない型が足りる時は、ほとんど使われていない型を外す
 // 「使うポケモン」が足りない時など、組めない理由
 function onlyNG(slots,opt,fix,doms){ const only=opt.only,named=slots.filter(c=>c&&c.sp).map(c=>c.sp),nf=new Set(named.map(famOf)),need=6-named.length,left=only.filter(s=>!nf.has(famOf(s))),n=new Set(left.map(famOf)).size; if(n<need) return `「使うポケモン」が足りません。あと${need-n}匹選んでください`;
  const st=opt.style,ok=st==="役割論理"?left.filter(s=>openDom({},st,[],[s]).length):left,m=new Set(ok.map(famOf)).size; if(m<need) return `「使うポケモン」のうち、${st}で使えるのは${m}匹だけです。あと${need-m}匹選んでください（使えない：${left.filter(s=>!ok.includes(s)).slice(0,5).join("、")}）`;
