@@ -4868,6 +4868,7 @@ function lackOf(x,style,covers){ const n=k=>x.reduce((a,t)=>a+t[k],0),sh=(v,want
  if(style==="役割論理") q+=sh(n("pv"),1,.3)+covers*.3;   // 交代して受けられるように、半減できるタイプを広く
  if(style==="受けループ") q+=sh(n("solid"),5,.8)+sh(x.filter(t=>t.solid&&t.wP).length,2,.6)+sh(x.filter(t=>t.solid&&t.wS).length,2,.6)+sh(n("chip"),2,.4)+n("ch")*.8+covers*.2;
  return q }
+const SAME=[0,0,.03,.6,1.5,2.7,4.2];
 class Table{ constructor(mons,rows,nOpp){ this.tr=mons.map(traitOf); this.rs=mons.map(d=>TN().reduce((a,y,i)=>a|(IMM[d.ability]===y||eff(y,d.types)<1?1<<i:0),0)); this.m=mons; this.x=rows; this.T=kinds().T.slice(0,nOpp); this.n=nOpp; this.memo=new Map(); this.sp=mons.map(d=>famOf(d.sp)); this.it=mons.map(d=>d.mega?"":d.item); this.mg=mons.map(d=>d.mega?1:0); this.fa=mons.map(d=>fastOf(d)>=150?1:0); this.st=mons.map(d=>stopOf(d)?1:0); const nr=DB.info.auto; this.pop=mons.map(d=>{const r=DB.U[d.sp].r; return r?Math.max(0,1-(r-1)/nr):0});   // 実際によく使われているほど大きい（シミュだけだと、使われない型にかたよるため）
  
   const R=ROLES; this.ro=mons.map(d=>rolesOf(d).reduce((a,r)=>a|1<<R.indexOf(r),0)) }
@@ -4879,7 +4880,9 @@ class Table{ constructor(mons,rows,nOpp){ this.tr=mons.map(traitOf); this.rs=mon
   let g=0,c=0; const sel=s.map(()=>0); for(let i=0;i<n;i++){ if(best[i]<-1e8) continue; g+=best[i]; c+=cov[i]; for(let a=0;a<s.length;a++) if(who[i]>>a&1) sel[a]++ } return {g:g/n,c:c/n,sel:Object.fromEntries(s.map((x,a)=>[x,sel[a]/n]))} }
  ok(t){ const m=t.reduce((a,i)=>a+this.mg[i],0); if(m>this.maxMega||(t.length===6&&m<(this.minMega||0))) return false; for(let i=0;i<t.length;i++) for(let j=i+1;j<t.length;j++) if(this.sp[t[i]]===this.sp[t[j]]||(this.it[t[i]]&&this.it[t[i]]===this.it[t[j]])) return false; return true }
  lack(t){ if(this.style==="なし") return 0; let c=0,u=0; for(const i of t) u|=this.rs[i]; for(let i=0;i<TN().length;i++) if(!(u>>i&1)) c++; return lackOf(t.map(i=>this.tr[i]),this.style,c) }
- point(t,fixed){ const r=this.team(t); let p=.5*r.g+8*r.c-LACKW*this.lack(t); if(fixed.length) p+=2*fixed.reduce((a,i)=>a+Math.min(r.sel[t[i]],.5),0)/fixed.length; if(this.style!=="役割論理"&&!t.some(i=>this.fa[i])) p-=.6; let ro=0,s=0; for(const i of t){ro|=this.ro[i];s+=this.st[i]} for(let i=0;i<ROLES.length;i++) if(ro>>i&1) p+=.06; for(const i of t){ p+=.25*this.pop[i]; if(r.sel[i]<.06) p-=.25 } return p+(s<3?.08*s:.2) } }
+ // 同じタイプ3匹以上を減らす（2026-12-29。実際の構築は13%なのに、案では約30%あった）。2匹まではほぼそのまま。自分で3匹以上決めたタイプは引かない
+ same(t,fixed){ const c={},f={}; t.forEach((i,k)=>{ for(const y of this.m[i].types){ c[y]=(c[y]||0)+1; if(fixed.includes(k)) f[y]=(f[y]||0)+1 } }); let q=0; for(const y in c) if(!(f[y]>=3)) q+=SAME[c[y]]; return q }
+ point(t,fixed){ const r=this.team(t); let p=.5*r.g+8*r.c-LACKW*this.lack(t)-this.same(t,fixed); if(fixed.length) p+=2*fixed.reduce((a,i)=>a+Math.min(r.sel[t[i]],.5),0)/fixed.length; if(this.style!=="役割論理"&&!t.some(i=>this.fa[i])) p-=.6; let ro=0,s=0; for(const i of t){ro|=this.ro[i];s+=this.st[i]} for(let i=0;i<ROLES.length;i++) if(ro>>i&1) p+=.06; for(const i of t){ p+=.25*this.pop[i]; if(r.sel[i]<.06) p-=.25 } return p+(s<3?.08*s:.2) } }
 function search(T,dom,fixed,starts,seed){ const out=[],rng=new $Rng(seed),pick=a=>a[Math.floor(rng.random()*a.length)],n=dom.length;
  for(let z=0;z<starts;z++){ let t=null; for(let k=0;k<4000&&!t;k++){ const order=[...dom.keys()].sort((a,b)=>dom[a].length-dom[b].length),u=Array(n).fill(-1); let ok=true; for(const i of order){ let q=-1; for(let y=0;y<12;y++){ const x=pick(dom[i]); u[i]=x; if(T.ok(u.filter(v=>v>=0))){q=x;break} } if(q<0){ok=false;break} } if(ok) t=u } if(!t) continue;
   let best=T.point(t,fixed); for(let r=0;r<1+z%3;r++){ let up=false; const ks=[...dom.keys()].filter(i=>dom[i].length>1); for(let i=ks.length-1;i>0;i--){const j=Math.floor(rng.random()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}
