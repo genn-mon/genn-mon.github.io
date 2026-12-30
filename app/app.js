@@ -4,27 +4,25 @@
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
   const el = h => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
   const sw = () => navigator.serviceWorker?.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
-  if (app) {
-    sw(); navigator.storage?.persist?.().catch(() => {});
-    // アプリは開きっぱなしになりやすく、更新ボタンも無い。戻ってきた時に新しい版を調べる
-    const mine = document.querySelector('meta[name="build"]')?.content; let last = Date.now(), bar;
-    const look = async () => {
-      if (document.hidden || bar || !mine || Date.now() - last < 6e4) return;
-      last = Date.now();
-      try {
-        const stop = new AbortController, r = await fetch(location.pathname, { cache: "no-store", headers: { Range: "bytes=0-1023" }, signal: stop.signal });
-        if (!r.ok) return;
-        const { value } = await r.body.getReader().read(); stop.abort();
-        const now = new TextDecoder().decode(value).match(/name="build" content="(\w+)"/)?.[1];
-        if (!now || now === mine || bar) return;
-        bar = el('<div role="status" style="position:fixed;z-index:9;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border:3px solid var(--line);border-radius:12px;background:var(--pane);font-weight:700"><span style="flex:1 1 200px">新しい版があります。入力は残りますが、出ている結果は消えます。</span><button data-k="1" class="go">更新する</button><button data-k="0">あとで</button></div>');
-        bar.onclick = e => { const k = e.target.dataset?.k; if (k === "1") location.reload(); if (k === "0") bar.remove(); };
-        document.body.append(bar);
-      } catch (x) {}
-    };
-    document.addEventListener("visibilitychange", look); addEventListener("pageshow", look);
-    return;
-  }
+  // 開きっぱなしの人に知らせる。ブラウザでもアプリでも、戻ってきた時と、見ている間は10分ごとに調べる。
+  // 計算中(prog)と、共有のURLを見ている間(shr・seen。直した入力が保存されない)は出さない
+  const mine = document.querySelector('meta[name="build"]')?.content; let last = Date.now(), bar;
+  const look = async () => {
+    if (document.hidden || bar || document.querySelector("#prog:not([hidden]), #shr[role=status]:not([hidden]), #seen:not([hidden])") || !mine || Date.now() - last < 6e4) return;
+    last = Date.now();
+    try {
+      const stop = new AbortController, r = await fetch(location.pathname, { cache: "no-store", headers: { Range: "bytes=0-1023" }, signal: stop.signal });
+      if (!r.ok) return;
+      const { value } = await r.body.getReader().read(); stop.abort();
+      const now = new TextDecoder().decode(value).match(/name="build" content="(\w+)"/)?.[1];
+      if (!now || now === mine || bar) return;
+      bar = el('<div role="status" style="position:fixed;z-index:9;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border:3px solid var(--line);border-radius:12px;background:var(--pane);font-weight:700"><span style="flex:1 1 100%">新しい版があります。入力は残りますが、出ている結果は消えます。</span><button data-k="1" class="go">更新する</button><button data-k="0">あとで</button></div>');
+      bar.onclick = e => { const k = e.target.dataset?.k; if (k === "1") location.reload(); if (k === "0") bar.remove(); };
+      document.body.append(bar);
+    } catch (x) {}
+  };
+  document.addEventListener("visibilitychange", look); addEventListener("pageshow", look); setInterval(look, 6e5);
+  if (app) { sw(); navigator.storage?.persist?.().catch(() => {}); return; }
   let ask = null;
   const place = document.querySelector("header.w") || document.querySelector("header"); if (!place) return;
   const box = el('<div class="shr" hidden><span>アプリのように使えます。無料で、ストアも登録もいりません。</span><button>ホーム画面に追加</button></div>'), btn = box.lastChild;
