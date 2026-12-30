@@ -1,0 +1,12 @@
+{
+  "id": "/", "start_url": "/", "scope": "/", "lang": "ja", "display": "standalone",
+  "name": "パーティ構築シミュレーター", "short_name": "構築シミュ",
+  "description": "決めたいポケモンだけ入れると、残りをシミュが選ぶ、個人が作った非公式のパーティ構築ツール。",
+  "background_color": "#ffd43b", "theme_color": "#ffd43b",
+  "icons": [
+    { "src": "/app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [ { "name": "シングル", "url": "/" }, { "name": "ダブル（お試し版）", "short_name": "ダブル", "url": "/double/" } ]
+}
