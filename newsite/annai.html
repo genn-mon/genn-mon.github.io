@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="build" content="hikkoshi01"><meta name="viewport" content="width=device-width,initial-scale=1"><title>引っ越しました｜パーティ構築シミュレーター</title>
+<!-- 引っ越しの案内。切り替えの日に、今のアドレスの index.html と double/index.html の両方をこれに替える -->
+<link rel="canonical" href="https://kochiku-sim.com/"><link rel="icon" type="image/png" href="/app/icon-192.png">
+<meta property="og:title" content="パーティ構築シミュレーターは引っ越しました"><meta property="og:description" content="新しいアドレスは kochiku-sim.com です。">
+<script>
+const NEW="https://kochiku-sim.com",W=/^\/double/.test(location.pathname)?"/double/":"/";
+if(location.hash.startsWith("#s=")) location.replace(NEW+W+location.hash);   // 共有URLは、そのまま新しいページで開く
+document.querySelector("link[rel=canonical]").href=NEW+W;
+</script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>:root{color-scheme:only light}*{box-sizing:border-box}body{margin:0;background:#ffd43b;color:#1b1710;font:500 16px/1.7 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}main{max-width:640px;margin:auto;padding:32px 20px}h1{font:400 clamp(22px,6vw,34px)/1.3 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;margin:0 0 14px}h2{font-size:18px;margin:0 0 6px}p,ol{margin:8px 0}ol{padding-left:1.5em}section{background:#fffdf5;border:3px solid #1b1710;border-radius:14px;padding:16px;margin:18px 0}button,.go{font:inherit;font-weight:700;color:inherit;display:inline-block;min-height:44px;border:2px solid #1b1710;background:#fffdf5;border-radius:10px;padding:8px 16px;cursor:pointer;text-decoration:none}.go{background:#d92b1f;color:#fff;font-size:18px;padding:12px 20px}a{color:inherit}textarea{width:100%;height:110px;font:14px/1.4 monospace;border:2px solid #1b1710;border-radius:10px;padding:8px;margin:8px 0}:focus-visible{outline:3px solid #d92b1f;outline-offset:2px}[hidden]{display:none!important}.s{font-size:14px;color:#6a5d3c}</style>
+</head><body><main><h1>引っ越しました</h1>
+<p>パーティ構築シミュレーターの新しいアドレスは <b>kochiku-sim.com</b> です。</p>
+<p><a id="go" class="go" href="https://kochiku-sim.com/">新しいページを開く</a></p>
+<p id="m" role="status"></p>
+<section><h2>ホーム画面に追加していた人へ</h2><p>新しいページを開いてから、もう一度「ホーム画面に追加」をしてください。</p>
+<p id="cp" hidden>iPhoneのアプリや別のブラウザに移す時は、コードをコピーして、新しいページの一番下の「ここから引き継げます」を押し、出てきた欄に貼ってください。<br><button id="c">引き継ぎコードをコピー</button></p><p>前のアイコンは、登録が移ったのを確かめてから消してください。</p></section>
+</main><script>
+const $=i=>document.getElementById(i),o={}; let p=0,m=0,d="";
+for(const k of["partyBuilderBox","partyBuilderDoubleBox","partyBuilder","partyBuilderDouble","partyBuilderSpd"]) try{ const v=JSON.parse(localStorage[k]||"null"); if(v){ o[k]=v; p+=v.party?.length||0; m+=v.mon?.length||0 } }catch(e){}
+(async()=>{ if(!Object.keys(o).length) return $("go").href=NEW+W;
+ const enc=(n,b)=>{ let s=""; for(const x of b) s+=String.fromCharCode(x); return n+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"") }; let b=new TextEncoder().encode(JSON.stringify(o)); d=enc("0",b);
+ try{ d=enc("1",new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer())) }catch(e){}
+ $("go").href=NEW+"/hikkoshi/#to="+W+"&d="+d; $("cp").hidden=false;
+ const t=[p&&`パーティ${p}個`,m&&`1匹ごとの型${m}個`].filter(Boolean).join("と"); $("m").textContent=t?`登録した${t}も、一緒に移します。`:"最後に使った設定も、一緒に移します。" })();
+if(W==="/double/") $("go").href=NEW+W;
+$("c").onclick=async()=>{ try{ await navigator.clipboard.writeText(d); $("c").textContent="コピーしました" }catch(e){ if(!document.querySelector("textarea")){ const t=document.createElement("textarea"); t.readOnly=true; t.value=d; $("c").after(t); t.select() } } };
+</script></body></html>

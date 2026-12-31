@@ -1,0 +1,5 @@
+# 新しいアドレス kochiku-sim.com 用
+- `build.mjs`：今のページ一式から、新しいアドレス用の `dist/` を作る。Cloudflare が main への push のたびに自動で動かす。ふだんの更新のしかたは今までと同じ
+- `settings.json`：公開（検索に出すか）・広告・計測
+- `hikkoshi.html`：登録の引き継ぎを受け取るページ（/hikkoshi/）
+- `annai.html`：前のアドレスに出す案内。切り替えの日に、前のアドレスだけこれに替える

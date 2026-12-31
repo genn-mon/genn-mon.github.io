@@ -1,0 +1,10 @@
+// 新しいアドレス(kochiku-sim.com)用。Cloudflare Workers の静的ファイルとして置く。中身は newsite/build.mjs が dist/ に作る
+{
+  "name": "kochiku-sim",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node newsite/build.mjs" },
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "kochiku-sim.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}
