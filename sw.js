@@ -1,20 +1,27 @@
 // ホーム画面のアプリで、電波が無い時も開けるようにする。
 // ページは毎回ネットの最新を先に見る。つながらない時だけ、しまっておいた物を出す（古い版を見せ続けないため）。
 // やめたい時は、この中身を「入れた物を消して unregister する」だけの sw.js に替えて公開する（ファイルを消すだけでは止まらない）。
-const PAGE = "pages-1", FONT = "fonts-1", PATHS = ["/", "/double/", "/app/app.js"];
+const PAGE = "pages-1", FONT = "fonts-1", PART = "parts", PATHS = ["/", "/double/", "/app/app.js"];
 const key = u => u.pathname.replace(/index\.html$/, "");
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil((async () => {
   const open = (await clients.matchAll({ includeUncontrolled: true, type: "window" })).map(c => key(new URL(c.url)));
   const c = await caches.open(PAGE);
-  await Promise.allSettled(PATHS.filter(p => p === "/app/app.js" || open.includes(p)).map(p => c.add(p)));
+  await Promise.allSettled(PATHS.filter(p => p === "/app/app.js" || open.includes(p)).map(async p => { const r = await fetch(p, { cache: "no-cache" }); if (r.ok) await keep(c, p, r); }));
 })()); });
 self.addEventListener("activate", e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== PAGE && k !== FONT) await caches.delete(k);
+  for (const k of await caches.keys()) if (k !== PAGE && k !== FONT && k !== PART) await caches.delete(k);
   await clients.claim();
 })()));
+// ページをしまう時は、ページが使う f/ の部品を先にそろえる（電波が無い時に、部品だけ足りない形にしない）。端末の部品はページ側と共通
+async function keep(c, k, r) {
+  const p = await caches.open(PART), us = new Set((await r.clone().text()).match(/\/f\/[\w.-]+\.(?:js|json)(?=")/g) || []);
+  for (let n = 0; n < 6 && us.size; n++) { for (const u of us) if (await p.match(u)) us.delete(u); if (us.size) await new Promise(f => setTimeout(f, 1000)); }   // ふつうはページが先に読んでしまう
+  for (const u of us) await p.add(u);
+  await c.put(k, r);
+}
 async function latest(e, k) {
   const c = await caches.open(PAGE), net = fetch(k, { cache: "no-cache" }).then(r => {
-    if (r.ok) e.waitUntil(c.put(k, r.clone()).catch(() => {}));
+    if (r.ok) e.waitUntil(keep(c, k, r.clone()).catch(() => {}));
     return r;
   });
   net.catch(() => {});
