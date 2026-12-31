@@ -22,6 +22,18 @@
     } catch (x) {}
   };
   document.addEventListener("visibilitychange", look); addEventListener("pageshow", look); setInterval(look, 6e5);
+  // 前に使ったことがある人に、直した事を1回だけ知らせる（シングルだけ）
+  const NEWS = "fast1", say = "シミュの計算が速くなりました！前より短い時間で結果が出ます。";
+  try {
+    const old = !!localStorage.partyBuilder, seen = localStorage.partyBuilderNews === NEWS;
+    if (location.pathname.replace(/index\.html$/, "") === "/") {
+      localStorage.partyBuilderNews = NEWS;
+      if (old && !seen) {
+        const n = el('<div role="status" id="news" style="position:fixed;z-index:9;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border:3px solid var(--line);border-radius:12px;background:var(--pane);font-weight:700"><span style="flex:1 1 200px"></span><button class="go">とじる</button></div>');
+        n.firstChild.textContent = say; n.lastChild.onclick = () => n.remove(); document.body.append(n); setTimeout(() => n.remove(), 15000);
+      }
+    }
+  } catch (x) {}
   if (app) { sw(); navigator.storage?.persist?.().catch(() => {}); return; }
   let ask = null;
   const place = document.querySelector("header.w") || document.querySelector("header"); if (!place) return;
