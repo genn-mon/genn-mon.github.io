@@ -29,4 +29,5 @@ for(const k of["partyBuilderBox","partyBuilderDoubleBox","partyBuilder","partyBu
  const t=[p&&`パーティ${p}個`,m&&`1匹ごとの型${m}個`,l&&`手持ちなどのリスト${l}個`].filter(Boolean).join("と"); $("m").textContent=t?`登録した${t}も、一緒に移します。`:"最後に使った設定も、一緒に移します。" })();
 if(W==="/double/") $("go").href=NEW+W;
 $("c").onclick=async()=>{ try{ await navigator.clipboard.writeText(d); $("c").textContent="コピーしました" }catch(e){ if(!document.querySelector("textarea")){ const t=document.createElement("textarea"); t.readOnly=true; t.value=d; $("c").after(t); t.select() } } };
-</script></body></html>
+</script><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "57a6279311bc484f901796466716008c"}'></script>
+</body></html>
