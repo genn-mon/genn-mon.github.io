@@ -30,8 +30,8 @@ for (const [src, path] of [["index.html", "/"], ["double/index.html", "/double/"
   const old = /<script[^>]*static\.cloudflareinsights\.com[^>]*><\/script>/; must(old.test(h), "計測のタグが見つからない: " + src);
   h = h.replace(old, count(C.計測));
   h = h.replace("</title>", `</title><link rel="canonical" href="https://${NEW}${path}">`);
-  must(h.split('<footer class="w">').length === 2, "ページの下の部分が見つからない: " + src);
-  h = h.replace('<footer class="w">', '<footer class="w"><p>前のアドレスで登録したパーティは、<a href="/hikkoshi/">ここから引き継げます</a>。</p>');
+  must(h.split("</footer>").length === 2, "ページの下の部分が見つからない: " + src);
+  h = h.replace("</footer>", '<p>前のアドレスで登録したパーティは、<a href="/hikkoshi/">ここから引き継げます</a>。</p></footer>');
   must(h.includes('<meta name="build"'), "版の印が無い: " + src);
   h = h.replace(/(<meta name="build" content=")\w+/, "$1" + sha("sha1", h).slice(0, 10));
   must(!h.includes(OLD), "前のアドレスが残っている: " + src);
