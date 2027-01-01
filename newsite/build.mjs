@@ -34,6 +34,7 @@ for (const [src, path] of [["index.html", "/"], ["double/index.html", "/double/"
   wr(src, h);
 }
 for (const f of ["app", "sw.js", "LICENSE_PokemonShowdown.txt"]) cpSync(join(ROOT, f), join(OUT, f), { recursive: true });
+if (C.公開) wr("app/app.js", rd(ROOT, "app/app.js") + "\n" + rd(HERE, "annaisen.js"));
 wr("hikkoshi/index.html", rd(HERE, "hikkoshi.html"));
 wr("404.html", rd(HERE, "404.html"));
 wr("_headers", (C.公開 ? "" : "/*\n  X-Robots-Tag: noindex\n") + "/hikkoshi/*\n  X-Robots-Tag: noindex\n  X-Frame-Options: DENY\n/f/*\n  Cache-Control: public, max-age=31536000, immutable\n");

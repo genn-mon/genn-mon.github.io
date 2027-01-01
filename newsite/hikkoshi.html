@@ -41,7 +41,7 @@ function merge(o){ let add=0; const put={};
  const was={}; try{ for(const k in put){ was[k]=localStorage[k]; localStorage[k]=put[k] } }catch(e){ for(const k in was) try{ if(was[k]===undefined) localStorage.removeItem(k); else localStorage[k]=was[k] }catch(x){} throw Error("保存") }
  return add }
 let to="/";
-function run(o){ try{ const n=merge(o); say(n?`${n}個の登録とリストを引き継ぎました。`:"引き継ぎがすみました。新しく足す登録はありませんでした。"); $("ok").hidden=$("how").hidden=true; $("go").href=to; $("go").hidden=false }catch(e){ say("このブラウザでは保存できませんでした。プライベートモードをやめて、もう一度ためしてください。前のページの登録は残っています。"); $("how").hidden=false } }
+function run(o){ try{ const n=merge(o); try{ localStorage.partyBuilderHikkoshi="1" }catch(e){} say(n?`${n}個の登録とリストを引き継ぎました。`:"引き継ぎがすみました。新しく足す登録はありませんでした。"); $("ok").hidden=$("how").hidden=true; $("go").href=to; $("go").hidden=false }catch(e){ say("このブラウザでは保存できませんでした。プライベートモードをやめて、もう一度ためしてください。前のページの登録は残っています。"); $("how").hidden=false } }
 async function start(s,auto){ let o; try{ o=await read(s) }catch(e){ say("引き継ぎコードが途中で切れているか、こわれています。もう一度コピーしてください。"); $("how").hidden=false; return }
  if(auto) return run(o); const t=total(o); say(t?`${t}を、このブラウザに引き継ぎますか？今ある登録は消えません。`:"最後に使った設定を、このブラウザに引き継ぎますか？"); $("ok").hidden=false; $("how").hidden=true; $("ok").onclick=()=>run(o) }
 const code=h=>{ const p=new URLSearchParams(h); if(p.get("to")==="/double/") to="/double/"; return p.get("d") };

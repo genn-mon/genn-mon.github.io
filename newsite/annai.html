@@ -20,6 +20,7 @@ document.querySelector("link[rel=canonical]").href=NEW+W;
 const $=i=>document.getElementById(i),o={}; let p=0,m=0,l=0,d="";
 for(const k of["partyBuilderBox","partyBuilderDoubleBox","partyBuilder","partyBuilderDouble","partyBuilderSpd","partyBuilderSpd2"]) try{ const v=JSON.parse(localStorage[k]||"null"); if(v){ o[k]=v; p+=v.party?.length||0; m+=v.mon?.length||0; for(const w of["only","ng"]) if(/Box$/.test(k)) l+=(v[w]||[]).filter(x=>x?.s?.length).length } }catch(e){}
 (async()=>{ if(!Object.keys(o).length) { $("go").href=NEW+W;
+ if(document.referrer.startsWith(NEW)) return $("m").textContent="このブラウザには、前のページの登録がありません。別のブラウザやホーム画面のアプリで登録していた時は、そちらでこのページを開いてください。";
  if(location.hostname!=="genn-mon.github.io"||/newsite/.test(location.pathname)||matchMedia("(display-mode: standalone)").matches||navigator.standalone) return;
  $("m").textContent="このまま待つと、自動で開きます。"; return setTimeout(()=>location.replace(NEW+W),1500) }   // 移す物が無い人は、そのまま新しいページへ
  const enc=(n,b)=>{ let s=""; for(const x of b) s+=String.fromCharCode(x); return n+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"") }; let b=new TextEncoder().encode(JSON.stringify(o)); d=enc("0",b);
