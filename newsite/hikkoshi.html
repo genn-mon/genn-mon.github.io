@@ -12,30 +12,36 @@
 </main><script>
 // 前のアドレスの登録を受け取って、このアドレスの保存場所に足す。前からある登録は消さない。
 const $=i=>document.getElementById(i),say=t=>{ $("m").textContent=t };
-const B={partyBuilderBox:1,partyBuilderDoubleBox:1},ONE=["partyBuilder","partyBuilderDouble","partyBuilderSpd"];
+const B={partyBuilderBox:1,partyBuilderDoubleBox:1},ONE=["partyBuilder","partyBuilderDouble","partyBuilderSpd","partyBuilderSpd2"],LISTS={only:"手持ち",ng:"持ってない"};
 const obj=x=>x&&typeof x==="object"&&!Array.isArray(x),plain=x=>["string","number","boolean"].includes(typeof x)||x===null;
 const strs=x=>x==null||Array.isArray(x)&&x.every(y=>y===null||typeof y==="string"),nums=x=>x==null||Array.isArray(x)&&x.length===6&&x.every(y=>Number.isInteger(y)&&y>=0&&y<=63);
 const mon=c=>obj(c)&&strs(c.moves)&&nums(c.ev)&&["sp","type","item","nature","ability","role"].every(k=>c[k]==null||typeof c[k]==="string")&&Object.entries(c).every(([k,v])=>k==="moves"||k==="ev"||plain(v));
 const slots=s=>Array.isArray(s)&&s.length===6&&s.every(c=>c===null||mon(c));
 const good={party:x=>obj(x)&&typeof x.n==="string"&&x.n&&slots(x.s),mon:x=>obj(x)&&typeof x.n==="string"&&x.n&&mon(x.c)};
+for(const k in LISTS) good[k]=x=>obj(x)&&typeof x.n==="string"&&x.n&&Array.isArray(x.s)&&x.s.length<2000&&x.s.every(y=>typeof y==="string");
 const get=k=>{ try{ return JSON.parse(localStorage[k]||"null") }catch(e){ return null } };
 async function read(s){ const b=Uint8Array.from(atob(s.slice(1).replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)); let t;
  if(s[0]==="1") t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); else if(s[0]==="0") t=new TextDecoder().decode(b); else throw Error("形");
  const o=JSON.parse(t); if(!obj(o)) throw Error("形"); return o }
 const listOf=(o,k,w)=>obj(o[k])&&Array.isArray(o[k][w])?o[k][w].filter(good[w]):[];
-const total=o=>{ let p=0,m=0; for(const k in B){ p+=listOf(o,k,"party").length; m+=listOf(o,k,"mon").length } return [p&&`パーティ${p}個`,m&&`1匹ごとの型${m}個`].filter(Boolean).join("と") };
+const total=o=>{ let p=0,m=0,l=0; for(const k in B){ for(const w in LISTS) l+=listOf(o,k,w).filter(x=>x.s.length).length; p+=listOf(o,k,"party").length; m+=listOf(o,k,"mon").length } return [p&&`パーティ${p}個`,m&&`1匹ごとの型${m}個`,l&&`手持ちなどのリスト${l}個`].filter(Boolean).join("と") };
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8),idOf=x=>/^\w{1,40}$/.test(x.id)?x.id:newId();
+function nameIn(L,v){ const a=v.slice(0,60); let n=a; for(let i=1;L.some(y=>y&&y.n===n);i++) n=a+"（前のアドレス"+(i>1?i:"")+"）"; return n }
 function merge(o){ let add=0; const put={};
  for(const k in B){ const now=get(k),b={...(obj(now)?now:{})}; let n=0;
   for(const w of["party","mon"]){ const f=w==="party"?"s":"c",L=b[w]=Array.isArray(b[w])?[...b[w]]:[];
    for(const x of listOf(o,k,w)){ if(L.some(y=>y&&(y.id===x.id||y.n===x.n&&JSON.stringify(y[f])===JSON.stringify(x[f])))) continue;
-    let name=x.n.slice(0,60); for(let i=1;L.some(y=>y&&y.n===name);i++) name=x.n.slice(0,60)+"（前のアドレス"+(i>1?i:"")+"）";
-    L.push({id:/^\w{1,40}$/.test(x.id)?x.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),n:name,[f]:x[f]}); n++ } }
+    L.push({id:idOf(x),n:nameIn(L,x.n),[f]:x[f],...(plain(x.g)&&x.g?{g:x.g}:{})}); n++ } }
+  // 「手持ち」「持ってない」：はじめから空のリストがあるので、空ならそこに入れ、中身が違えば別のリストとして残す
+  for(const w in LISTS) for(const x of listOf(o,k,w)){ const L=b[w]=Array.isArray(b[w])?[...b[w]]:[{id:w,n:LISTS[w],s:[]}],same=y=>y&&Array.isArray(y.s)&&[...y.s].sort().join()===[...x.s].sort().join();
+   if(!x.s.length||L.some(same)) continue; const i=L.findIndex(y=>y&&y.n===x.n&&Array.isArray(y.s)&&!y.s.length);
+   if(i>=0) L[i]={...L[i],s:x.s}; else L.push({id:L.some(y=>y&&y.id===x.id)?newId():idOf(x),n:nameIn(L,x.n),s:x.s}); n++ }
   if(n){ put[k]=JSON.stringify(b); add+=n } }
- for(const k of ONE) if(localStorage[k]===undefined&&o[k]!=null){ const v=o[k]; if(k==="partyBuilderSpd"?Array.isArray(v)&&v.every(Number.isFinite):obj(v)&&slots(v.slots)&&strs(v.ng)&&strs(v.only)) put[k]=JSON.stringify(v) }
+ for(const k of ONE) if(localStorage[k]===undefined&&o[k]!=null){ const v=o[k]; if(k.startsWith("partyBuilderSpd")?Array.isArray(v)&&v.every(Number.isFinite):obj(v)&&slots(v.slots)&&strs(v.ng)&&strs(v.only)) put[k]=JSON.stringify(v) }
  const was={}; try{ for(const k in put){ was[k]=localStorage[k]; localStorage[k]=put[k] } }catch(e){ for(const k in was) try{ if(was[k]===undefined) localStorage.removeItem(k); else localStorage[k]=was[k] }catch(x){} throw Error("保存") }
  return add }
 let to="/";
-function run(o){ try{ const n=merge(o); say(n?`${n}個の登録を引き継ぎました。`:"引き継ぎがすみました。新しく足す登録はありませんでした。"); $("ok").hidden=$("how").hidden=true; $("go").href=to; $("go").hidden=false }catch(e){ say("このブラウザでは保存できませんでした。プライベートモードをやめて、もう一度ためしてください。前のページの登録は残っています。"); $("how").hidden=false } }
+function run(o){ try{ const n=merge(o); say(n?`${n}個の登録とリストを引き継ぎました。`:"引き継ぎがすみました。新しく足す登録はありませんでした。"); $("ok").hidden=$("how").hidden=true; $("go").href=to; $("go").hidden=false }catch(e){ say("このブラウザでは保存できませんでした。プライベートモードをやめて、もう一度ためしてください。前のページの登録は残っています。"); $("how").hidden=false } }
 async function start(s,auto){ let o; try{ o=await read(s) }catch(e){ say("引き継ぎコードが途中で切れているか、こわれています。もう一度コピーしてください。"); $("how").hidden=false; return }
  if(auto) return run(o); const t=total(o); say(t?`${t}を、このブラウザに引き継ぎますか？今ある登録は消えません。`:"最後に使った設定を、このブラウザに引き継ぎますか？"); $("ok").hidden=false; $("how").hidden=true; $("ok").onclick=()=>run(o) }
 const code=h=>{ const p=new URLSearchParams(h); if(p.get("to")==="/double/") to="/double/"; return p.get("d") };

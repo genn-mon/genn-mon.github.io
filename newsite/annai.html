@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="build" content="hikkoshi01"><meta name="viewport" content="width=device-width,initial-scale=1"><title>引っ越しました｜パーティ構築シミュレーター</title>
+<!-- アプリ版(0.5.5まで)がこの案内をシミュの画面として出さないための印: /app/app.js -->
 <!-- 引っ越しの案内。切り替えの日に、今のアドレスの index.html と double/index.html の両方をこれに替える -->
 <link rel="canonical" href="https://kochiku-sim.com/"><link rel="icon" type="image/png" href="/app/icon-192.png">
 <meta property="og:title" content="パーティ構築シミュレーターは引っ越しました"><meta property="og:description" content="新しいアドレスは kochiku-sim.com です。">
@@ -16,13 +17,15 @@ document.querySelector("link[rel=canonical]").href=NEW+W;
 <section><h2>ホーム画面に追加していた人へ</h2><p>新しいページを開いてから、もう一度「ホーム画面に追加」をしてください。</p>
 <p id="cp" hidden>iPhoneのアプリや別のブラウザに移す時は、コードをコピーして、新しいページの一番下の「ここから引き継げます」を押し、出てきた欄に貼ってください。<br><button id="c">引き継ぎコードをコピー</button></p><p>前のアイコンは、登録が移ったのを確かめてから消してください。</p></section>
 </main><script>
-const $=i=>document.getElementById(i),o={}; let p=0,m=0,d="";
-for(const k of["partyBuilderBox","partyBuilderDoubleBox","partyBuilder","partyBuilderDouble","partyBuilderSpd"]) try{ const v=JSON.parse(localStorage[k]||"null"); if(v){ o[k]=v; p+=v.party?.length||0; m+=v.mon?.length||0 } }catch(e){}
-(async()=>{ if(!Object.keys(o).length) return $("go").href=NEW+W;
+const $=i=>document.getElementById(i),o={}; let p=0,m=0,l=0,d="";
+for(const k of["partyBuilderBox","partyBuilderDoubleBox","partyBuilder","partyBuilderDouble","partyBuilderSpd","partyBuilderSpd2"]) try{ const v=JSON.parse(localStorage[k]||"null"); if(v){ o[k]=v; p+=v.party?.length||0; m+=v.mon?.length||0; for(const w of["only","ng"]) if(/Box$/.test(k)) l+=(v[w]||[]).filter(x=>x?.s?.length).length } }catch(e){}
+(async()=>{ if(!Object.keys(o).length) { $("go").href=NEW+W;
+ if(location.hostname!=="genn-mon.github.io"||/newsite/.test(location.pathname)||matchMedia("(display-mode: standalone)").matches||navigator.standalone) return;
+ $("m").textContent="このまま待つと、自動で開きます。"; return setTimeout(()=>location.replace(NEW+W),1500) }   // 移す物が無い人は、そのまま新しいページへ
  const enc=(n,b)=>{ let s=""; for(const x of b) s+=String.fromCharCode(x); return n+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"") }; let b=new TextEncoder().encode(JSON.stringify(o)); d=enc("0",b);
  try{ d=enc("1",new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer())) }catch(e){}
  $("go").href=NEW+"/hikkoshi/#to="+W+"&d="+d; $("cp").hidden=false;
- const t=[p&&`パーティ${p}個`,m&&`1匹ごとの型${m}個`].filter(Boolean).join("と"); $("m").textContent=t?`登録した${t}も、一緒に移します。`:"最後に使った設定も、一緒に移します。" })();
+ const t=[p&&`パーティ${p}個`,m&&`1匹ごとの型${m}個`,l&&`手持ちなどのリスト${l}個`].filter(Boolean).join("と"); $("m").textContent=t?`登録した${t}も、一緒に移します。`:"最後に使った設定も、一緒に移します。" })();
 if(W==="/double/") $("go").href=NEW+W;
 $("c").onclick=async()=>{ try{ await navigator.clipboard.writeText(d); $("c").textContent="コピーしました" }catch(e){ if(!document.querySelector("textarea")){ const t=document.createElement("textarea"); t.readOnly=true; t.value=d; $("c").after(t); t.select() } } };
 </script></body></html>
