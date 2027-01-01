@@ -8,6 +8,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, ".."), O
 const OLD = "genn-mon.github.io", NEW = "kochiku-sim.com", C = JSON.parse(readFileSync(join(HERE, "settings.json"), "utf8"));
 const rd = (...p) => readFileSync(join(...p), "utf8"), wr = (p, s) => { mkdirSync(dirname(join(OUT, p)), { recursive: true }); writeFileSync(join(OUT, p), s); };
 const must = (ok, why) => { if (!ok) throw Error(why); }, sha = (a, s) => createHash(a).update(s).digest("hex");
+const A8 = JSON.parse(rd(HERE, "a8.json"));
 const count = t => t ? `<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${t}"}'></script>` : "";
 rmSync(OUT, { recursive: true, force: true });
 for (const [src, path] of [["index.html", "/"], ["double/index.html", "/double/"]]) {
@@ -22,6 +23,9 @@ for (const [src, path] of [["index.html", "/"], ["double/index.html", "/double/"
   if (!C.広告) {
     h = h.replace(/<aside class="ad[ "][\s\S]*?<\/aside>\n?/g, "").replace(/<p>このページには広告があります。.*?<\/p>/, "");
     must(!/a8\.net|広告の会社/.test(h), "広告が残っている: " + src);
+  } else {
+    A8.前.forEach((t, i) => { h = h.split(t).join(A8.新[i]); });
+    must((h.match(/a8mat=[\w+]+/g) || []).every(x => A8.新.some(t => t.includes(x))) && !h.includes("wid=001") && h.includes("wid=002"), "新しいアドレス用のタグが無い広告がある: " + src);
   }
   const old = /<script[^>]*static\.cloudflareinsights\.com[^>]*><\/script>/; must(old.test(h), "計測のタグが見つからない: " + src);
   h = h.replace(old, count(C.計測));

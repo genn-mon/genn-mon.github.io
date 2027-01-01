@@ -1,0 +1,11 @@
+{
+  "メモ": "A8.net の、kochiku-sim.com(サイトID 002)用の広告タグ。前のアドレスのタグ(サイトID 001)と1対1で置きかえる。タグの中身は変えない",
+  "前": [
+    "<a href=\"https://px.a8.net/svt/ejp?a8mat=4BJ1HR+C8KSFM+2QOI+2TAH5D\" rel=\"nofollow\">\n<img border=\"0\" width=\"320\" height=\"50\" alt=\"\" src=\"https://www29.a8.net/svt/bgt?aid=261228879740&wid=001&eno=01&mid=s00000012789017013000&mc=1\"></a>\n<img border=\"0\" width=\"1\" height=\"1\" src=\"https://www14.a8.net/0.gif?a8mat=4BJ1HR+C8KSFM+2QOI+2TAH5D\" alt=\"\">",
+    "<a href=\"https://px.a8.net/svt/ejp?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX\" rel=\"nofollow\">\n<img border=\"0\" width=\"300\" height=\"250\" alt=\"\" src=\"https://www26.a8.net/svt/bgt?aid=261228879691&wid=001&eno=01&mid=s00000027222001004000&mc=1\"></a>\n<img border=\"0\" width=\"1\" height=\"1\" src=\"https://www12.a8.net/0.gif?a8mat=4BJ1HR+BFEJSI+5U1O+5Z6WX\" alt=\"\">"
+  ],
+  "新": [
+    "<a href=\"https://px.a8.net/svt/ejp?a8mat=4BJ1HR+C8KT7E+2QOI+2TAH5D\" rel=\"nofollow\">\n<img border=\"0\" width=\"320\" height=\"50\" alt=\"\" src=\"https://www28.a8.net/svt/bgt?aid=261228879740&wid=002&eno=01&mid=s00000012789017013000&mc=1\"></a>\n<img border=\"0\" width=\"1\" height=\"1\" src=\"https://www16.a8.net/0.gif?a8mat=4BJ1HR+C8KT7E+2QOI+2TAH5D\" alt=\"\">",
+    "<a href=\"https://px.a8.net/svt/ejp?a8mat=4BJ1HR+BFEKKA+5U1O+5Z6WX\" rel=\"nofollow\">\n<img border=\"0\" width=\"300\" height=\"250\" alt=\"\" src=\"https://www24.a8.net/svt/bgt?aid=261228879691&wid=002&eno=01&mid=s00000027222001004000&mc=1\"></a>\n<img border=\"0\" width=\"1\" height=\"1\" src=\"https://www14.a8.net/0.gif?a8mat=4BJ1HR+BFEKKA+5U1O+5Z6WX\" alt=\"\">"
+  ]
+}
