@@ -40,6 +40,7 @@ for (const [src, path] of [["index.html", "/"], ["double/index.html", "/double/"
 for (const f of ["app", "sw.js", "LICENSE_PokemonShowdown.txt"]) cpSync(join(ROOT, f), join(OUT, f), { recursive: true });
 if (C.公開) wr("app/app.js", rd(ROOT, "app/app.js") + "\n" + rd(HERE, "annaisen.js"));
 wr("hikkoshi/index.html", rd(HERE, "hikkoshi.html"));
+wr("app-ads.txt", rd(HERE, "app-ads.txt"));   // アプリ版の広告(AdMob)の確認用
 wr("404.html", rd(HERE, "404.html"));
 wr("_headers", (C.公開 ? "" : "/*\n  X-Robots-Tag: noindex\n") + "/hikkoshi/*\n  X-Robots-Tag: noindex\n  X-Frame-Options: DENY\n/f/*\n  Cache-Control: public, max-age=31536000, immutable\n");
 console.log("できた: dist/", { 公開: C.公開, 広告: C.広告, 計測: !!C.計測 });
