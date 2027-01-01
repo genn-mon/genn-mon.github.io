@@ -1,6 +1,6 @@
 # パーティ構築シミュレーター
 
-ポケモンチャンピオンズ（シングル）のパーティ構築ツールです。https://genn-mon.github.io/
+ポケモンチャンピオンズ（シングル）のパーティ構築ツールです。https://kochiku-sim.com/
 
 - 決めたい枠だけ入れると、残りをシミュレーションで選びます。計算はすべて見る人のブラウザの中で行います。
 - Battle data provided by [Pokémon Champions Battle Data](https://championsbattledata.com/)
