@@ -1,6 +1,0 @@
-{
-  "メモ": "公開: false の間は検索に出さない。広告: A8.net に新しいアドレスを登録してから true にする。計測: Cloudflare Web Analytics の新しいアドレス用の印(token)",
-  "公開": true,
-  "広告": true,
-  "計測": ""
-}
