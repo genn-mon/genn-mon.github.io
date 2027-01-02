@@ -33,7 +33,7 @@ for (const [src, path] of [["index.html", "/"], ["double/index.html", "/double/"
   const t = h.match(/<title>(パーティ構築シミュレーター)( ダブル（お試し版）)? (シーズン[^｜<]+)｜ポケモンチャンピオンズ( シングル)?<\/title>/);
   if (t) h = h.replace(t[0], `<title>ポケチャン ${t[1]}${t[2] || ""}｜ポケモンチャンピオンズ${t[4] || ""} ${t[3]}</title>`);
   else console.warn("題名の形が変わったので、そのまま出した: " + src);
-  h = h.replace("</title>", `</title><link rel="canonical" href="https://${NEW}${path}">`);
+  h = h.replace("</title>", `</title><link rel="canonical" href="https://${NEW}${path}">${C.検索の確認 ? `<meta name="google-site-verification" content="${C.検索の確認}">` : ""}`);
   must(h.split("</footer>").length === 2, "ページの下の部分が見つからない: " + src);
   h = h.replace("</footer>", '<p>前のアドレスで登録したパーティは、<a href="/hikkoshi/">ここから引き継げます</a>。</p></footer>');
   must(h.includes('<meta name="build"'), "版の印が無い: " + src);

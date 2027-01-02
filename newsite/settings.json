@@ -1,6 +1,7 @@
 {
-  "メモ": "公開: false の間は検索に出さない。広告: A8.net に新しいアドレスを登録してから true にする。計測: Cloudflare Web Analytics の新しいアドレス用の印(token)",
+  "メモ": "公開: false の間は検索に出さない。広告: A8.net に新しいアドレスを登録してから true にする。計測: Cloudflare Web Analytics の新しいアドレス用の印(token)。検索の確認: Google Search Console の持ち主の印(消すと登録が外れる)",
   "公開": true,
   "広告": true,
-  "計測": ""
+  "計測": "",
+  "検索の確認": "nDgY_ypbMEAPKzY08rk5cOHz5JnCoGbNcrMqJ8OEyeU"
 }
