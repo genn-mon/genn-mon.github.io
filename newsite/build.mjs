@@ -29,6 +29,10 @@ for (const [src, path] of [["index.html", "/"], ["double/index.html", "/double/"
   }
   const old = /<script[^>]*static\.cloudflareinsights\.com[^>]*><\/script>/; must(old.test(h), "計測のタグが見つからない: " + src);
   h = h.replace(old, count(C.計測));
+  // 検索で見つかりやすい題名にする(略称「ポケチャン」を頭に、シーズンは後ろへ)。元の題名の形が変わった時は、そのまま出す
+  const t = h.match(/<title>(パーティ構築シミュレーター)( ダブル（お試し版）)? (シーズン[^｜<]+)｜ポケモンチャンピオンズ( シングル)?<\/title>/);
+  if (t) h = h.replace(t[0], `<title>ポケチャン ${t[1]}${t[2] || ""}｜ポケモンチャンピオンズ${t[4] || ""} ${t[3]}</title>`);
+  else console.warn("題名の形が変わったので、そのまま出した: " + src);
   h = h.replace("</title>", `</title><link rel="canonical" href="https://${NEW}${path}">`);
   must(h.split("</footer>").length === 2, "ページの下の部分が見つからない: " + src);
   h = h.replace("</footer>", '<p>前のアドレスで登録したパーティは、<a href="/hikkoshi/">ここから引き継げます</a>。</p></footer>');
@@ -42,6 +46,7 @@ if (C.公開) wr("app/app.js", rd(ROOT, "app/app.js") + "\n" + rd(HERE, "annaise
 wr("hikkoshi/index.html", rd(HERE, "hikkoshi.html"));
 wr("app-ads.txt", rd(HERE, "app-ads.txt"));   // アプリ版の広告(AdMob)の確認用
 wr("robots.txt", rd(HERE, "robots.txt"));     // AIの学習用のロボットだけを断る(検索は止めない)
+wr("sitemap.xml", rd(HERE, "sitemap.xml"));   // Googleなどに渡すページの一覧。ページを足したらここにも足す
 wr("404.html", rd(HERE, "404.html"));
 wr("privacy.html", rd(HERE, "privacy.html"));   // アプリ「構築シミュ」のプライバシーポリシー。/privacy で開く。広告や計測のタグは入れない
 wr("_headers", (C.公開 ? "" : "/*\n  X-Robots-Tag: noindex\n") + "/hikkoshi/*\n  X-Robots-Tag: noindex\n  X-Frame-Options: DENY\n/f/*\n  Cache-Control: public, max-age=31536000, immutable\n");
