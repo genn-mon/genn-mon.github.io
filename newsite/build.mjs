@@ -36,6 +36,8 @@ for (const [src, path] of [["index.html", "/"], ["double/index.html", "/double/"
   h = h.replace("</title>", `</title><link rel="canonical" href="https://${NEW}${path}">${C.検索の確認 ? `<meta name="google-site-verification" content="${C.検索の確認}">` : ""}`);
   must(h.split("</footer>").length === 2, "ページの下の部分が見つからない: " + src);
   h = h.replace("</footer>", '<p>前のアドレスで登録したパーティは、<a href="/hikkoshi/">ここから引き継げます</a>。</p></footer>');
+  must(h.split('<footer class="w">').length === 2, "ページの下の部分の始まりが見つからない: " + src);
+  h = h.replace('<footer class="w">', '<footer class="w"><section><h2>使い方・よくある質問</h2><p><a href="/tsukaikata/">使い方と、よくある質問を見る</a></p></section>');
   must(h.includes('<meta name="build"'), "版の印が無い: " + src);
   h = h.replace(/(<meta name="build" content=")\w+/, "$1" + sha("sha1", h).slice(0, 10));
   must(!h.includes(OLD), "前のアドレスが残っている: " + src);
@@ -47,6 +49,8 @@ wr("hikkoshi/index.html", rd(HERE, "hikkoshi.html"));
 wr("app-ads.txt", rd(HERE, "app-ads.txt"));   // アプリ版の広告(AdMob)の確認用
 wr("robots.txt", rd(HERE, "robots.txt"));     // AIの学習用のロボットだけを断る(検索は止めない)
 wr("sitemap.xml", rd(HERE, "sitemap.xml"));   // Googleなどに渡すページの一覧。ページを足したらここにも足す
+cpSync(join(HERE, "favicon.ico"), join(OUT, "favicon.ico"));   // 検索結果やブラウザのタブのアイコン(app/icon-512.png と同じ絵)。ページの中の rel="icon" が先に使われる
+cpSync(join(HERE, "tsukaikata"), join(OUT, "tsukaikata"), { recursive: true });   // 使い方・よくある質問のページ
 wr("404.html", rd(HERE, "404.html"));
 wr("privacy.html", rd(HERE, "privacy.html"));   // アプリ「構築シミュ」のプライバシーポリシー。/privacy で開く。広告や計測のタグは入れない
 wr("_headers", (C.公開 ? "" : "/*\n  X-Robots-Tag: noindex\n") + "/hikkoshi/*\n  X-Robots-Tag: noindex\n  X-Frame-Options: DENY\n/f/*\n  Cache-Control: public, max-age=31536000, immutable\n");

@@ -7,3 +7,4 @@
 - privacy.html: アプリ「構築シミュ」のプライバシーポリシー。https://kochiku-sim.com/privacy で開く。文は本人が了承した物なので、変える時は本人に見せる
 - sitemap.xml: Googleなどに渡すページの一覧。検索に出したいページを足したら、ここにも足す
 - 検索に出る題名は `build.mjs` が付け直す（頭に「ポケチャン」）。元のページの題名は変えなくてよい
+- tsukaikata/: 使い方・よくある質問のページ。https://kochiku-sim.com/tsukaikata/ で開く。機能・待ち時間・使うデータを変えたら、ここの文も直す
