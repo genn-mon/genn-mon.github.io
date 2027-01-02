@@ -44,7 +44,7 @@ for (const [src, path] of [["index.html", "/"], ["double/index.html", "/double/"
   wr(src, h);
 }
 for (const f of ["app", "sw.js", "LICENSE_PokemonShowdown.txt"]) cpSync(join(ROOT, f), join(OUT, f), { recursive: true });
-if (C.公開) wr("app/app.js", rd(ROOT, "app/app.js") + "\n" + rd(HERE, "annaisen.js"));
+if (C.公開) wr("app/app.js", rd(ROOT, "app/app.js") + "\n" + rd(HERE, "annaisen.js") + (C.テスター募集 ? "\n" + rd(HERE, "tester.js") : ""));
 wr("hikkoshi/index.html", rd(HERE, "hikkoshi.html"));
 wr("app-ads.txt", rd(HERE, "app-ads.txt"));   // アプリ版の広告(AdMob)の確認用
 wr("robots.txt", rd(HERE, "robots.txt"));     // AIの学習用のロボットだけを断る(検索は止めない)

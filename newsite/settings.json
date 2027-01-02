@@ -1,7 +1,8 @@
 {
-  "メモ": "公開: false の間は検索に出さない。広告: A8.net に新しいアドレスを登録してから true にする。計測: Cloudflare Web Analytics の新しいアドレス用の印(token)。検索の確認: Google Search Console の持ち主の印(消すと登録が外れる)",
+  "メモ": "公開: false の間は検索に出さない。広告: A8.net に新しいアドレスを登録してから true にする。計測: Cloudflare Web Analytics の新しいアドレス用の印(token)。検索の確認: Google Search Console の持ち主の印(消すと登録が外れる)。テスター募集: Android版のテスター募集の案内(tester.js)を出す。募集が終わったら false にする",
   "公開": true,
   "広告": true,
   "計測": "",
+  "テスター募集": true,
   "検索の確認": "nDgY_ypbMEAPKzY08rk5cOHz5JnCoGbNcrMqJ8OEyeU"
 }
