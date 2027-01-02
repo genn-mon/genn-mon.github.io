@@ -4,3 +4,4 @@
 - `hikkoshi.html`：登録の引き継ぎを受け取るページ（/hikkoshi/）
 - `annaisen.js`：新しいページの上に出す「前のページで登録した人はこちら」（公開が true の時だけ）
 - `annai.html`：前のアドレスに出す案内。切り替えの日に、前のアドレスだけこれに替える
+- privacy.html: アプリ「構築シミュ」のプライバシーポリシー。https://kochiku-sim.com/privacy で開く。文は本人が了承した物なので、変える時は本人に見せる

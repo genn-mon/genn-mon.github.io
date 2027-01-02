@@ -43,5 +43,6 @@ wr("hikkoshi/index.html", rd(HERE, "hikkoshi.html"));
 wr("app-ads.txt", rd(HERE, "app-ads.txt"));   // アプリ版の広告(AdMob)の確認用
 wr("robots.txt", rd(HERE, "robots.txt"));     // AIの学習用のロボットだけを断る(検索は止めない)
 wr("404.html", rd(HERE, "404.html"));
+wr("privacy.html", rd(HERE, "privacy.html"));   // アプリ「構築シミュ」のプライバシーポリシー。/privacy で開く。広告や計測のタグは入れない
 wr("_headers", (C.公開 ? "" : "/*\n  X-Robots-Tag: noindex\n") + "/hikkoshi/*\n  X-Robots-Tag: noindex\n  X-Frame-Options: DENY\n/f/*\n  Cache-Control: public, max-age=31536000, immutable\n");
 console.log("できた: dist/", { 公開: C.公開, 広告: C.広告, 計測: !!C.計測 });
